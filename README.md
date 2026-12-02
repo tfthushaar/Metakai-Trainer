@@ -25,7 +25,7 @@ Give every member an app in your gym's colours, see who needs you today, and coa
 
 ## Up and running in five minutes
 
-1. **Register your gym.** Name, colours, logo and a welcome line. You see exactly what members will see as you go.
+1. **Register your gym.** Name, colours, logo and a welcome line. Upload your logo as it is: any background behind it is cleared for you. You see exactly what members will see as you go.
 2. **Send one link.** Paste it on WhatsApp or print the QR code for the front desk. Members tap it, join in a minute, and land in an app with your name and colours.
 3. **Add your trainers.** Each gets a username and their own link, so members who join through it are theirs.
 
