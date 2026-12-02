@@ -87,7 +87,7 @@ export default function CoachScreen() {
     <Screen title={title} subtitle={gym.name} back>
       <Card index={0} onPress={() => router.push('/messages')}>
         <View style={styles.row}>
-          <Avatar name={coach?.name ?? gym.name} size={48} />
+          <Avatar name={coach?.name} size={48} />
           <View style={{ flex: 1 }}>
             <Text variant="headline">{unread.messages > 0 ? `${unread.messages} new message${unread.messages > 1 ? 's' : ''}` : 'Messages'}</Text>
             <Text variant="subhead" tone="secondary" numberOfLines={2}>

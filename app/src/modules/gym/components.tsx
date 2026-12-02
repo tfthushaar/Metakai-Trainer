@@ -27,13 +27,17 @@ export function GymMark({ name, brand, size = 56 }: { name: string; brand?: GymB
   return <Image source={{ uri: brand.logo_url }} onError={() => setBroken(true)} style={{ width: size, height: size }} resizeMode="contain" accessibilityLabel={`${name} logo`} />;
 }
 
-export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
+export function Avatar({ name, size = 40 }: { name?: string; size?: number }) {
   const { colors } = useTheme();
   return (
     <View style={[styles.mark, { width: size, height: size, borderRadius: size / 2, backgroundColor: colors.accentSoft }]}>
-      <Text weight="semibold" color={colors.accent} style={{ fontSize: size * 0.4, lineHeight: size * 0.5 }}>
-        {initials(name)}
-      </Text>
+      {name ? (
+        <Text weight="semibold" color={colors.accent} style={{ fontSize: size * 0.4, lineHeight: size * 0.5 }}>
+          {initials(name)}
+        </Text>
+      ) : (
+        <Icon name="users" size={size * 0.48} color={colors.accent} />
+      )}
     </View>
   );
 }
@@ -86,7 +90,7 @@ export function CoachTodayCard({ index }: { index: number }) {
     <Card index={index} onPress={() => router.push('/coach')}>
       <View style={styles.row}>
         <View>
-          <Avatar name={name} size={44} />
+          <Avatar name={coach?.name} size={44} />
           <View style={styles.badgeSpot}>
             <Badge count={unread.messages + unread.replies} />
           </View>
