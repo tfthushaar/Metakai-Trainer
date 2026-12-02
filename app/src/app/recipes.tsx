@@ -249,7 +249,7 @@ export default function Recipes() {
           <Card>
             <Text variant="headline">Add an AI key</Text>
             <Text variant="subhead" tone="secondary" style={{ marginTop: 4 }}>
-              Recipe ideas use your own free Gemini or Groq key. Only your ingredients and what is left of today’s targets are sent.
+              Recipe ideas use AI from your gym, or your own free Gemini or Groq key. Only your ingredients and what is left of today’s targets are sent.
             </Text>
           </Card>
         )}

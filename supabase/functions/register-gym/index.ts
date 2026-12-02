@@ -1,6 +1,6 @@
 // A gym signs up on the dashboard: one request creates the gym with its branding and default features,
 // and the owner's username sign-in.
-import { admin, CODE, createLogin, randomCode, recordConsents, requestMeta, staffEmail, USERNAME } from '../_shared/accounts.ts';
+import { admin, CODE, createLogin, limitByAddress, randomCode, recordConsents, requestMeta, staffEmail, USERNAME } from '../_shared/accounts.ts';
 import { Problem, serve, str } from '../_shared/http.ts';
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -41,6 +41,7 @@ serve(async (body, req) => {
   if (!USERNAME.test(username)) throw new Problem('Usernames are 3 to 32 letters or numbers (dots, dashes and underscores are fine).');
   const password = typeof owner.password === 'string' ? owner.password : '';
 
+  await limitByAddress(db, req, 'register', 5);
   let code = str(gym.code, 32).toLowerCase() || slug(gymName);
   if (!CODE.test(code)) code = `${slug(gymName) || 'gym'}-${randomCode()}`.slice(0, 32);
   const { data: taken } = await db.from('gyms').select('id').eq('join_code', code).maybeSingle();

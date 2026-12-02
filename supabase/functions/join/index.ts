@@ -1,7 +1,7 @@
 // A member joins a gym from its link: one request creates their account, puts them in the gym (with
 // the trainer whose code it was) and records what they agreed to. Accounts can only be made this way,
 // so nobody gets in without a gym's code.
-import { admin, createLogin, memberEmail, recordConsents, requestMeta } from '../_shared/accounts.ts';
+import { admin, createLogin, limitByAddress, memberEmail, recordConsents, requestMeta } from '../_shared/accounts.ts';
 import { Problem, serve, str } from '../_shared/http.ts';
 
 serve(async (body, req) => {
@@ -20,6 +20,8 @@ serve(async (body, req) => {
     throw new Problem('Members under 18 need a parent or guardian to agree. Enter their name and tick the box.');
   }
 
+  // A gym's members often join on the gym's Wi-Fi, so the cap is generous.
+  await limitByAddress(db, req, 'join', 60);
   const { data: info, error: infoError } = await db.rpc('join_info', { code });
   if (infoError) throw infoError;
   if (!info) throw new Problem('That gym link isn’t valid any more. Ask your gym for a new one.', 404);

@@ -2,6 +2,7 @@ import { Building2, Dumbbell, Home, Inbox as InboxIcon, LogOut, Megaphone, Setti
 import { Suspense, lazy, type ReactNode } from 'react';
 
 import { AppProvider, useApp, useRoute, useSession } from './lib/app';
+import { viewGym } from './lib/data';
 import { supabase } from './lib/supabase';
 import { Auth } from './pages/Auth';
 import { Button, ConfirmHost, GymLogo, Loading, ToastHost } from './ui/ui';
@@ -27,7 +28,8 @@ interface NavItem {
 }
 
 function Shell() {
-  const { me, gym, members, isOwner } = useApp();
+  const { me, gym, members, isOwner, refresh } = useApp();
+  const visiting = me.platform_admin && gym != null && gym.id !== me.gym_id;
   const route = useRoute();
   const page = route[0] ?? (gym ? '' : 'gyms');
   const waiting = members.reduce((n, m) => n + m.openCheckins + m.unread, 0);
@@ -104,6 +106,24 @@ function Shell() {
         </div>
       </nav>
       <main className="main" id="main">
+        {visiting && (
+          <div className="notice row wrap" style={{ marginBottom: 'var(--gap)' }} role="status">
+            <span className="grow small">
+              <strong>{`Viewing ${gym!.name}`}</strong> as platform admin. Everything you do here happens in this gym.
+            </span>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={async () => {
+                await viewGym(null);
+                await refresh();
+                window.location.hash = '#/gyms';
+              }}
+            >
+              Back to my gym
+            </Button>
+          </div>
+        )}
         <Suspense fallback={<Loading />}>{content}</Suspense>
       </main>
       <nav className="bottom-nav" aria-label="Main">

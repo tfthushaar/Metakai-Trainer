@@ -31,6 +31,8 @@ export interface Profile {
   username: string | null;
   invite_code: string | null;
   platform_admin: boolean;
+  /** For platform admins: another gym they have open. */
+  viewing_gym?: string | null;
   created_at: string;
 }
 

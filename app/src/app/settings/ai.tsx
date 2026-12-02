@@ -121,8 +121,9 @@ export default function AiSettings() {
   return (
     <Screen title="AI" back>
       <Text variant="subhead" tone="secondary">
-        AI reads meals the offline database doesn’t know. Metakai uses your own free keys and spreads requests across several models, so you rarely hit a
-        limit. Adding both keys gives the most room.
+        {keys.gym
+          ? 'Your gym provides AI: describe or photograph a meal and it’s logged for you, with a daily allowance. You can add a free key of your own for extra room if you like.'
+          : 'AI reads meals the offline database doesn’t know. Metakai uses your own free keys and spreads requests across several models, so you rarely hit a limit. Adding both keys gives the most room.'}
       </Text>
 
       {limit > 0 && (

@@ -3,11 +3,16 @@ import type { BoardRow, Checkin, CoachTargets, Gym, Member, MemberLink, MemberRo
 
 /** Every read and write the dashboard makes. Row level security limits each to the person's own gym. */
 
+/** The coach and the gym they're working in: their own, or for a platform admin the one they opened. */
 export async function loadMe(userId: string): Promise<{ me: Profile; gym: Gym | null }> {
   const me = await must(supabase.from('profiles').select('*').eq('id', userId).single<Profile>());
-  const gym = me.gym_id ? await must(supabase.from('gyms').select('*').eq('id', me.gym_id).single<Gym>()) : null;
+  const gymId = me.platform_admin && me.viewing_gym ? me.viewing_gym : me.gym_id;
+  const gym = gymId ? ((await must(supabase.from('gyms').select('*').eq('id', gymId).maybeSingle<Gym>())) ?? null) : null;
   return { me, gym };
 }
+
+/** Platform admins: open another gym as its owner, or go back to their own (null). */
+export const viewGym = (gym: string | null) => must(supabase.rpc('view_gym', { gym }));
 
 export async function loadStaff(): Promise<Profile[]> {
   return must(supabase.from('profiles').select('*').in('role', ['owner', 'trainer']).order('created_at'));
@@ -27,7 +32,9 @@ export async function loadMembers(): Promise<Member[]> {
   const summary = new Map(summaries.map((s) => [s.member_id, s]));
   const target = new Map(targets.map((t) => [t.member_id, t]));
   const count = (rows: { member_id: string }[], id: string) => rows.filter((r) => r.member_id === id).length;
-  return profiles.map((p) => ({
+  // A member is the coach's to see when their link row is readable (owners and see-all trainers read
+  // every link; other trainers only their own members'). The same rule the database applies.
+  return profiles.filter((p) => link.has(p.id)).map((p) => ({
     profile: p,
     link: link.get(p.id) ?? null,
     summary: summary.get(p.id)?.data ?? null,

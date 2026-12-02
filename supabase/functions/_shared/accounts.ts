@@ -55,8 +55,11 @@ export async function caller(db: SupabaseClient, req: Request): Promise<Caller> 
   const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
   const { data, error } = await db.auth.getUser(token);
   if (error || !data.user) throw new Problem('Sign in again to continue.', 401);
-  const { data: profile } = await db.from('profiles').select('id, role, gym_id, display_name, platform_admin').eq('id', data.user.id).single();
+  const { data: profile } = await db.from('profiles').select('id, role, gym_id, viewing_gym, display_name, platform_admin').eq('id', data.user.id).single();
   if (!profile) throw new Problem('This account has no profile.', 403);
+  // A platform admin acts in the gym they have open.
+  if (profile.platform_admin && profile.viewing_gym) profile.gym_id = profile.viewing_gym;
+  delete (profile as Record<string, unknown>).viewing_gym;
   if (profile.gym_id) {
     const { data: gym } = await db.from('gyms').select('suspended').eq('id', profile.gym_id).single();
     if (gym?.suspended && !profile.platform_admin) throw new Problem('This gym’s account is paused. Contact the gym.', 403);
@@ -82,6 +85,14 @@ export const randomCode = (n = 4) => Array.from(crypto.getRandomValues(new Uint8
 export async function recordConsents(db: SupabaseClient, userId: string, kinds: string[], meta: Record<string, unknown>) {
   if (!kinds.length) return;
   await db.from('consents').insert(kinds.map((kind) => ({ user_id: userId, kind, version: LEGAL_VERSION, granted: true, meta })));
+}
+
+/** Caps how often one network address can use an endpoint that needs no account (joining, registering). */
+export async function limitByAddress(db: SupabaseClient, req: Request, action: string, perDay: number) {
+  const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'unknown';
+  const { data: allowed, error } = await db.rpc('ai_take', { keys: [`${action}:${ip}`], limits: [perDay] });
+  if (error) throw error;
+  if (!allowed) throw new Problem('Too many attempts from this network today. Try again tomorrow.', 429);
 }
 
 export const requestMeta = (req: Request) => ({

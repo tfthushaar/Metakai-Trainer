@@ -94,7 +94,7 @@ export function CoachCard({ input }: { input: CoachInput }) {
         </View>
       ) : (
         <Text variant="subhead" tone="secondary" style={{ marginTop: 4 }}>
-          {hasAiKey(keys) ? 'A short read of your last four weeks with next steps.' : 'Uses your own free Gemini or Groq key. Only weekly totals are sent.'}
+          {hasAiKey(keys) ? 'A short read of your last four weeks with next steps.' : 'Join your gym, or add a free Gemini or Groq key in AI settings. Only weekly totals are sent.'}
         </Text>
       )}
       {error && (

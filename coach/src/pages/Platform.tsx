@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { useApp } from '../lib/app';
-import { platformGyms, setSuspended, type GymRow } from '../lib/data';
+import { go, useApp } from '../lib/app';
+import { platformGyms, setSuspended, viewGym, type GymRow } from '../lib/data';
 import { num, shortDate } from '../lib/format';
 import { joinLink } from '../lib/supabase';
 import { Button, Card, Empty, Loading, PageHead, Stat, StatusBadge, confirmAction, useAction } from '../ui/ui';
 
 /** For the platform admin: every gym on Metakai, its size and activity, and pausing a gym. */
 export default function Platform() {
-  const { me } = useApp();
+  const { me, gym: open, refresh } = useApp();
   const [rows, setRows] = useState<GymRow[] | null>(null);
   const { busy, run } = useAction();
   const load = useCallback(() => platformGyms().then(setRows).catch(() => setRows([])), []);
@@ -24,6 +24,7 @@ export default function Platform() {
   return (
     <>
       <PageHead eyebrow="Metakai" title="All gyms" />
+      <p className="muted small" style={{ marginTop: -8 }}>Open any gym to see and do everything its owner can.</p>
       <div className="grid tiles" style={{ marginBottom: 'var(--gap)' }}>
         <Stat label="Gyms" value={num(rows.length)} />
         <Stat label="Members" value={num(members)} />
@@ -58,7 +59,22 @@ export default function Platform() {
                   <td className="num">{g.active_members}</td>
                   <td>{shortDate(g.created_at)}</td>
                   <td>{g.suspended ? <StatusBadge severity="critical">Paused</StatusBadge> : <StatusBadge severity="good">Active</StatusBadge>}</td>
-                  <td>
+                  <td className="row" style={{ gap: 6 }}>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      disabled={g.suspended || open?.id === g.id}
+                      loading={busy === `open-${g.id}`}
+                      onClick={() =>
+                        run(`open-${g.id}`, async () => {
+                          await viewGym(g.id);
+                          await refresh();
+                          go('');
+                        })
+                      }
+                    >
+                      {open?.id === g.id ? 'Open now' : 'Open'}
+                    </Button>
                     <Button
                       size="sm"
                       variant={g.suspended ? 'secondary' : 'danger'}
