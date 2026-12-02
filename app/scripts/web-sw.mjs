@@ -1,6 +1,6 @@
 // Writes sw.js into the web export: it caches every file of this build so the app opens offline,
 // and replaces the old build's cache when a new one is published.
-// Usage: node scripts/web-sw.mjs <export dir> [base path]
+// Usage (from app/): node scripts/web-sw.mjs <export dir> [base path]
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
