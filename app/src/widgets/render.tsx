@@ -4,6 +4,7 @@ import type { Colors } from '../core/theme/palette';
 import { useSettings } from '../core/store/settings';
 import { caloriesData, quickActions, readinessData, waterToday, widgetTheme } from './data';
 import { CaloriesWidget, QuickLogWidget, ReadinessWidget } from './Widgets';
+import { appLink } from '../core/appInfo';
 
 /** Widget names, as declared for Android in app.json. */
 export const WIDGET_NAMES = ['Calories', 'Readiness', 'QuickLog'] as const;
@@ -17,7 +18,7 @@ export function widgetDrawer(name: string, info: Pick<WidgetInfo, 'width' | 'hei
     draw = (colors) => <CaloriesWidget data={data} colors={colors} width={info.width} />;
   } else if (name === 'Readiness') {
     const data = readinessData();
-    const uri = useSettings.getState().enabledModules.includes('recovery') ? 'metakai://recovery' : 'metakai://overview';
+    const uri = useSettings.getState().enabledModules.includes('recovery') ? appLink('recovery') : appLink('overview');
     draw = (colors) => <ReadinessWidget data={data} colors={colors} width={info.width} uri={uri} />;
   } else if (name === 'QuickLog') {
     const actions = quickActions();

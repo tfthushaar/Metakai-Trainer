@@ -1,7 +1,7 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { useRouter } from 'expo-router';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -47,6 +47,7 @@ import { layout, SPRING } from '../ui/motion';
 import { PressableScale } from '../ui/PressableScale';
 import { Text } from '../ui/Text';
 import { toast } from '../ui/Toast';
+import { Alert } from '../ui/Alert';
 
 const TABLES = ['workouts', 'workout_exercises', 'workout_sets'] as const;
 const KIND_ORDER: SetKind[] = ['working', 'warmup', 'drop', 'failure'];

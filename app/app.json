@@ -1,18 +1,17 @@
 {
   "expo": {
-    "name": "Metakai",
-    "slug": "metakai",
-    "scheme": "metakai",
-    "version": "1.5.0",
+    "name": "Metakai Train",
+    "slug": "metakai-train",
+    "scheme": "metakaitrain",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#000000",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.tfthushaar.metakai",
-      "buildNumber": "9",
-      "usesAppleSignIn": true,
+      "bundleIdentifier": "com.tfthushaar.metakaitrain",
+      "buildNumber": "1",
       "config": {
         "usesNonExemptEncryption": false
       },
@@ -46,12 +45,12 @@
         ]
       },
       "infoPlist": {
-        "NSBluetoothAlwaysUsageDescription": "Metakai connects to your heart rate strap or watch to show live heart rate during workouts and runs."
+        "NSBluetoothAlwaysUsageDescription": "Metakai Train connects to your heart rate strap or watch to show live heart rate during workouts and runs."
       }
     },
     "android": {
-      "package": "com.tfthushaar.metakai",
-      "versionCode": 19,
+      "package": "com.tfthushaar.metakaitrain",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#000000",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -91,7 +90,7 @@
     "web": {
       "favicon": "./assets/favicon.png",
       "output": "single",
-      "name": "Metakai",
+      "name": "Metakai Train",
       "shortName": "Metakai",
       "backgroundColor": "#000000"
     },
@@ -100,21 +99,21 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Metakai uses the camera to scan food barcodes and take progress photos.",
+          "cameraPermission": "Metakai Train uses the camera to scan food barcodes and take progress photos.",
           "recordAudioAndroid": false
         }
       ],
       [
         "expo-local-authentication",
         {
-          "faceIDPermission": "Metakai uses Face ID to lock your data."
+          "faceIDPermission": "Metakai Train uses Face ID to lock your data."
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Metakai uses your photos only when you import a progress photo.",
-          "cameraPermission": "Metakai uses the camera to take private progress photos."
+          "photosPermission": "Metakai Train uses your photos only when you import a progress photo.",
+          "cameraPermission": "Metakai Train uses the camera to take private progress photos."
         }
       ],
       "expo-sqlite",
@@ -137,25 +136,23 @@
       ],
       "./plugins/withReleaseSigning",
       "expo-sharing",
-      "@react-native-google-signin/google-signin",
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Metakai uses your location to map and measure runs, walks and rides while you record them.",
+          "locationWhenInUsePermission": "Metakai Train uses your location to map and measure runs, walks and rides while you record them.",
           "isIosBackgroundLocationEnabled": true,
           "isAndroidBackgroundLocationEnabled": false,
           "isAndroidForegroundServiceEnabled": true,
           "androidForegroundServiceIcon": "./assets/notification-icon.png"
         }
       ],
-      "expo-apple-authentication",
       "expo-web-browser",
       "./plugins/withWatches",
       [
         "@kingstinct/react-native-healthkit",
         {
-          "NSHealthShareUsageDescription": "Metakai reads steps, sleep, heart rate, HRV, VO2 max, blood oxygen, breathing rate, weigh-ins and workouts from Apple Health to show them next to your food and training and to work out your readiness.",
-          "NSHealthUpdateUsageDescription": "Metakai saves the workouts and weigh-ins you log so they appear in Apple Health.",
+          "NSHealthShareUsageDescription": "Metakai Train reads steps, sleep, heart rate, HRV, VO2 max, blood oxygen, breathing rate, weigh-ins and workouts from Apple Health to show them next to your food and training and to work out your readiness.",
+          "NSHealthUpdateUsageDescription": "Metakai Train saves the workouts and weigh-ins you log so they appear in Apple Health.",
           "background": false
         }
       ],
@@ -213,7 +210,7 @@
     ],
     "experiments": {
       "typedRoutes": false,
-      "baseUrl": "/metakai/app"
+      "baseUrl": ""
     }
   }
 }

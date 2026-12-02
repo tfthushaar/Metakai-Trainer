@@ -21,6 +21,7 @@ jest.mock('../../core/store/settings', () => {
 jest.mock('../../modules/workouts/repo', () => ({ getExercise: () => ({ primary: [], secondary: [] }) }));
 
 import { caloriesData, quickActions, waterToday, widgetTheme } from '../data';
+import { appLink } from '../../core/appInfo';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { __state: settings } = require('../../core/store/settings') as { __state: Record<string, any> };
@@ -31,7 +32,7 @@ describe('quickActions', () => {
   it('shows the + menu defaults in order, only for features that are on', () => {
     const ids = quickActions().map((a) => a.id);
     expect(ids).toEqual(['logFood', 'weighIn', 'quickAdd', 'workout', 'logWorkout']);
-    expect(quickActions()[0]).toMatchObject({ label: 'Food', uri: 'metakai://log-food' });
+    expect(quickActions()[0]).toMatchObject({ label: 'Food', uri: appLink('log-food') });
   });
 
   it('follows the layout the user arranged', () => {

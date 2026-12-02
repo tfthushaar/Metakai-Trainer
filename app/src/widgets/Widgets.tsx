@@ -3,6 +3,7 @@ import { FlexWidget, OverlapWidget, SvgWidget, TextWidget } from 'react-native-a
 import type { Colors } from '../core/theme/palette';
 import type { CaloriesData, QuickAction, ReadinessData } from './data';
 import { iconSvg } from './icons';
+import { appLink } from '../core/appInfo';
 
 /** Home screen widgets, drawn with Android's widget views rather than React Native views. */
 
@@ -107,7 +108,7 @@ function Message({ colors, title, body }: { colors: Colors; title: string; body:
 export function CaloriesWidget({ data, colors, width }: { data: CaloriesData | null; colors: Colors; width: number }) {
   if (!data) {
     return (
-      <Card colors={colors} uri="metakai://goal" label="Set a goal in Metakai">
+      <Card colors={colors} uri={appLink('goal')} label="Set a goal in Metakai">
         <Header title="Calories" colors={colors} />
         <Message colors={colors} title="No calorie target yet" body="Set a goal in Metakai to see what's left today." />
       </Card>
@@ -118,8 +119,8 @@ export function CaloriesWidget({ data, colors, width }: { data: CaloriesData | n
   const ring = wide ? 104 : 92;
   const value = Math.abs(data.kcalLeft).toLocaleString('en-US');
   return (
-    <Card colors={colors} uri="metakai://food" label={`${value} calories ${over ? 'over' : 'left'} today`}>
-      <Header title="Calories" colors={colors} action={{ uri: 'metakai://log-food', label: 'Log food' }} />
+    <Card colors={colors} uri={appLink('food')} label={`${value} calories ${over ? 'over' : 'left'} today`}>
+      <Header title="Calories" colors={colors} action={{ uri: appLink('log-food'), label: 'Log food' }} />
       <FlexWidget style={{ flex: 1, width: 'match_parent', flexDirection: 'row', alignItems: 'center', justifyContent: wide ? 'flex-start' : 'center' }}>
         <Ring
           size={ring}
@@ -158,7 +159,7 @@ const hours = (h: number) => {
 export function ReadinessWidget({ data, colors, width, uri }: { data: ReadinessData | null; colors: Colors; width: number; uri: string }) {
   if (!data) {
     return (
-      <Card colors={colors} uri="metakai://recovery" label="Check in to see your readiness">
+      <Card colors={colors} uri={appLink('recovery')} label="Check in to see your readiness">
         <Header title="Readiness" colors={colors} />
         <Message colors={colors} title="How do you feel today?" body="Check in, or connect a watch, to see how ready you are to train." />
       </Card>

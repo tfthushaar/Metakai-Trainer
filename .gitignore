@@ -27,3 +27,8 @@ dist/
 
 # Launch video workspace
 brag-output/
+
+# Supabase CLI working files
+supabase/.temp/
+supabase/.branches/
+.vercel/

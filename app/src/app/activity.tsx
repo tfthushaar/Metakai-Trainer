@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 
 import { useQuery } from '../core/db/useQuery';
 import { useSettings } from '../core/store/settings';
@@ -16,6 +16,7 @@ import { Icon } from '../ui/Icon';
 import { PressableScale } from '../ui/PressableScale';
 import { Screen } from '../ui/Screen';
 import { Text } from '../ui/Text';
+import { Alert } from '../ui/Alert';
 
 export default function Activity() {
   const { colors } = useTheme();

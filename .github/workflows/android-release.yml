@@ -75,12 +75,12 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           [ "$GITHUB_REF_TYPE" = "tag" ] || VERSION="dev-${GITHUB_SHA::7}"
-          cp android/app/build/outputs/apk/release/app-release.apk "metakai-$VERSION.apk"
-          echo "APK=app/metakai-$VERSION.apk" >> "$GITHUB_ENV"
+          cp android/app/build/outputs/apk/release/app-release.apk "metakai-train-$VERSION.apk"
+          echo "APK=app/metakai-train-$VERSION.apk" >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: metakai-apk
+          name: metakai-train-apk
           path: ${{ env.APK }}
 
       - uses: softprops/action-gh-release@v2

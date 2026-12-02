@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 
 import { deleteLogEntry, getLogEntry, MEAL_SLOTS, updateLogEntry, type MealSlot } from '../core/db/repo';
 import { useQuery } from '../core/db/useQuery';
@@ -14,6 +14,7 @@ import { Stepper } from '../ui/Stepper';
 import { Text } from '../ui/Text';
 import { TextField } from '../ui/TextField';
 import { toast } from '../ui/Toast';
+import { Alert } from '../ui/Alert';
 
 interface Draft {
   name: string;

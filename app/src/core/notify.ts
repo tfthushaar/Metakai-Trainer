@@ -1,5 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
+import { APP_LINK } from './appInfo';
 
 /**
  * Local notifications (reminders, the rest timer). The standard build uses expo-notifications; the
@@ -17,7 +18,7 @@ export interface NotifySpec {
   channel: NotifyChannel;
   title: string;
   body: string;
-  /** A metakai:// link opened by tapping the notification. */
+  /** An app link (appLink)  opened by tapping the notification. */
   url?: string;
   sound?: boolean;
   when: NotifyWhen;
@@ -79,7 +80,7 @@ export function onNotificationOpened(handler: (url: string) => void): () => void
   if (Platform.OS === 'web') return () => {};
   const sub = Notifications.addNotificationResponseReceivedListener((response) => {
     const url = response.notification.request.content.data?.url;
-    if (typeof url === 'string' && url.startsWith('metakai://')) handler(url);
+    if (typeof url === 'string' && url.startsWith(APP_LINK)) handler(url);
   });
   return () => sub.remove();
 }

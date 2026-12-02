@@ -16,8 +16,9 @@ import { Linking } from 'react-native';
 import { dateKey } from '../../lib/dates';
 import { appleTypeFor, watchSessionFor, type OriginSample, type SleepInterval, type SleepStage } from '../../lib/wearables';
 import type { HealthSource, ImportedWorkout, WatchMetric } from './types';
+import { APP_ID } from '../../core/appInfo';
 
-const OWN_BUNDLE = 'com.tfthushaar.metakai';
+const OWN_BUNDLE = APP_ID;
 
 const READ = [
   'HKQuantityTypeIdentifierStepCount',

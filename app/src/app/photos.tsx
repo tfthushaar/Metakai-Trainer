@@ -1,7 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert, Image, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { useBody } from '../core/goals/useBody';
@@ -21,6 +21,7 @@ import { Screen } from '../ui/Screen';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import { Text } from '../ui/Text';
 import { toast } from '../ui/Toast';
+import { Alert } from '../ui/Alert';
 
 const POSES: { value: Pose; label: string }[] = [
   { value: 'front', label: 'Front' },

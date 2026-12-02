@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Platform, View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { useSettings, type WatchData, type WatchSourceKind } from '../../core/store/settings';
 import { SPACE } from '../../core/theme/typography';
@@ -13,6 +13,7 @@ import { Screen } from '../../ui/Screen';
 import { Text } from '../../ui/Text';
 import { toast } from '../../ui/Toast';
 import { Toggle } from '../../ui/Toggle';
+import { Alert } from '../../ui/Alert';
 
 const WORKS_WITH =
   Platform.OS === 'ios'

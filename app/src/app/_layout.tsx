@@ -9,25 +9,25 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect, useState, type ReactNode } from 'react';
-import { AppState, Platform, View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { ReducedMotionConfig, ReduceMotion } from 'react-native-reanimated';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { getDb } from '../core/db/database';
 import { prepareDb } from '../core/db/engine';
-import { useSignInReturn } from '../core/signInReturn';
 import { useSettings } from '../core/store/settings';
 import { ThemeProvider, useTheme } from '../core/theme/ThemeProvider';
 import { ToastHost } from '../ui/Toast';
+import { AlertHost } from '../ui/Alert';
 import { AppLockGate } from '../core/AppLock';
 import { onNotificationOpened } from '../core/notify';
 import { syncReminders } from '../core/reminders';
 import { backfillWorkoutCalories } from '../modules/workouts/repo';
-import { flushDrive, syncDrive, watchForChanges } from '../core/drive';
 import { useWidgetRefresh } from '../widgets/refresh';
 import { useWatchAutoSync } from '../modules/wearables/sync';
 import { restoreRecording } from '../modules/gps/tracker';
+import { APP_LINK } from '../core/appInfo';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 SplashScreen.setOptions({ duration: 250, fade: true });
@@ -42,23 +42,6 @@ function startup() {
 }
 if (Platform.OS !== 'web') startup();
 
-function useDriveBackup() {
-  const enabled = useSettings((s) => s.drive.enabled);
-  useEffect(() => {
-    if (!enabled) return;
-    syncDrive();
-    const unwatch = watchForChanges();
-    const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'background') flushDrive();
-      if (state === 'active') syncDrive();
-    });
-    return () => {
-      unwatch();
-      sub.remove();
-    };
-  }, [enabled]);
-}
-
 // Links from widgets and notifications that open a screen directly still have the tabs underneath.
 export const unstable_settings = { initialRouteName: '(tabs)' };
 
@@ -71,7 +54,7 @@ function useNotificationLinks() {
     const unwatch = useSettings.subscribe((state, before) => {
       if (state.enabledModules !== before.enabledModules) syncReminders().catch(() => {});
     });
-    const stop = onNotificationOpened((url) => router.push(`/${url.slice('metakai://'.length)}` as never));
+    const stop = onNotificationOpened((url) => router.push(`/${url.slice(APP_LINK.length)}` as never));
     return () => {
       unwatch();
       stop();
@@ -82,8 +65,6 @@ function useNotificationLinks() {
 function RootStack() {
   const { colors, dark } = useTheme();
   useNotificationLinks();
-  useSignInReturn();
-  useDriveBackup();
   useWatchAutoSync();
   useWidgetRefresh();
   const authMode = useSettings((s) => s.authMode);
@@ -143,15 +124,11 @@ function RootStack() {
           <Stack.Screen name="rank-run" />
           <Stack.Screen name="achievements" />
           <Stack.Screen name="share-card" options={modal} />
-          <Stack.Screen name="leaderboard" />
-          <Stack.Screen name="leaderboard-join" />
-          <Stack.Screen name="leaderboard-account" />
           <Stack.Screen name="interval-timer" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
           <Stack.Screen name="recovery" />
           <Stack.Screen name="health" />
           <Stack.Screen name="overview" />
           <Stack.Screen name="start-workout" options={{ animation: 'none' }} />
-          <Stack.Screen name="oauth2redirect" options={{ animation: 'none' }} />
           <Stack.Screen name="marker" />
           <Stack.Screen name="log-marker" options={modal} />
           <Stack.Screen name="physique" />
@@ -164,6 +141,7 @@ function RootStack() {
         </Stack.Protected>
       </Stack>
       <ToastHost />
+      <AlertHost />
       {Platform.OS !== 'web' && <AppLockGate />}
     </>
   );

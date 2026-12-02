@@ -10,7 +10,6 @@ import { durationLabel } from '../lib/geo';
 import { ageGradeLabel, RUN_DISTANCES } from '../lib/ranks';
 import { ScoreBar, StatPill, TierBadge, TierLadder } from '../modules/ranks/components';
 import { CONSISTENCY_WEEKS, currentRunRank } from '../modules/ranks/repo';
-import { leaderboardsAvailable } from '../modules/leaderboards/api';
 import { usePerson } from '../modules/ranks/usePerson';
 import { Button } from '../ui/Button';
 import { Card, SectionHeader } from '../ui/Card';
@@ -92,12 +91,6 @@ export default function RankRun() {
         )}
       </Card>
 
-      {leaderboardsAvailable && (
-        <View style={{ marginTop: SPACE.md }}>
-          <Button title="Leaderboard" icon="trophy" variant="gray" onPress={() => router.push({ pathname: '/leaderboard', params: { board: 'run' } })} />
-        </View>
-      )}
-
       <SectionHeader title="Distances" />
       <Card index={1} padded={false}>
         {RUN_DISTANCES.map((d, i) => {
@@ -130,7 +123,7 @@ export default function RankRun() {
       </Card>
 
       <Text variant="caption" tone="tertiary" style={{ marginTop: SPACE.md, paddingHorizontal: SPACE.lg }}>
-        {`Times are age-graded against world bests for your age and sex (World Masters Athletics method), so everyone is ranked fairly. Your best effort in the last year counts (80%), plus how many of the last ${CONSISTENCY_WEEKS} weeks you ran (20%).${verifiedOnly ? '' : ' Manual runs count for your own rank; only GPS runs will count on leaderboards.'}`}
+        {`Times are age-graded against world bests for your age and sex (World Masters Athletics method), so everyone is ranked fairly. Your best effort in the last year counts (80%), plus how many of the last ${CONSISTENCY_WEEKS} weeks you ran (20%).${verifiedOnly ? '' : ' Manual runs count too.'}`}
       </Text>
     </Screen>
   );

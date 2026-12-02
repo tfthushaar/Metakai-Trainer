@@ -36,27 +36,6 @@ export const DEFAULT_GYM: GymSettings = {
   keepAwake: true,
 };
 
-export interface DriveSettings {
-  enabled: boolean;
-  email: string | null;
-  lastSyncedAt: string | null;
-  /** modifiedTime of the Drive data file after our last upload or download. */
-  remoteVersion: string | null;
-}
-
-export const DEFAULT_DRIVE: DriveSettings = { enabled: false, email: null, lastSyncedAt: null, remoteVersion: null };
-
-export interface LeaderboardSettings {
-  joined: boolean;
-  displayName: string | null;
-  country: string | null;
-  lastUploadAt: string | null;
-  /** Fingerprint of the last uploaded scores, to skip unchanged uploads. */
-  lastUploadKey: string | null;
-  /** Rounded body stats last sent, so bucket changes (e.g. weight class) are re-sent. */
-  lastProfileKey: string | null;
-}
-
 export type WatchData = 'activity' | 'heart' | 'sleep' | 'body' | 'workouts';
 
 export interface WatchSettings {
@@ -87,8 +66,6 @@ export const DEFAULT_WATCH: WatchSettings = {
   seen: { sleep: [], heart: [] },
 };
 
-export const DEFAULT_LEADERBOARD: LeaderboardSettings = { joined: false, displayName: null, country: null, lastUploadAt: null, lastUploadKey: null, lastProfileKey: null };
-
 interface SettingsState {
   appearance: Appearance;
   accent: AccentId;
@@ -112,7 +89,6 @@ interface SettingsState {
   textScale: TextScale;
   /** Skips entrance and layout animations. */
   reduceMotion: boolean;
-  leaderboard: LeaderboardSettings;
   adaptiveTargets: boolean;
   carbCycling: boolean;
   /** Pregnant or breastfeeding: targets stay at maintenance. */
@@ -121,7 +97,6 @@ interface SettingsState {
   lowCalorieNoticeShown: boolean;
   /** Ingredients kept for recipe ideas. */
   pantry: string[];
-  drive: DriveSettings;
   /** Spoken split announcements while recording GPS activities. */
   gpsVoice: boolean;
   watch: WatchSettings;
@@ -152,13 +127,11 @@ export const useSettings = create<SettingsState>()(
       startTab: 'index',
       textScale: 'default',
       reduceMotion: false,
-      leaderboard: DEFAULT_LEADERBOARD,
       adaptiveTargets: true,
       carbCycling: false,
       pregnant: false,
       lowCalorieNoticeShown: false,
       pantry: [],
-      drive: DEFAULT_DRIVE,
       gpsVoice: true,
       watch: DEFAULT_WATCH,
 
@@ -177,7 +150,7 @@ export const useSettings = create<SettingsState>()(
     {
       name: 'metakai.settings',
       storage: createJSONStorage(() => kvStorage),
-      version: 11,
+      version: 12,
       // Drop features this platform can't run (the web build has no GPS, watches or photos).
       merge: (persisted, current) => {
         const merged = { ...current, ...(persisted as Partial<SettingsState>) };
@@ -199,7 +172,6 @@ export const useSettings = create<SettingsState>()(
           s.adaptiveTargets = true;
           s.carbCycling = false;
         }
-        if (version < 5) s.drive = DEFAULT_DRIVE;
         if (version < 6) s.gpsVoice = true;
         if (version < 7 && s.authMode === 'account') s.authMode = 'guest';
         if (version < 8) {
@@ -210,13 +182,17 @@ export const useSettings = create<SettingsState>()(
           s.textScale = 'default';
           s.reduceMotion = false;
         }
-        if (version < 9) s.leaderboard = DEFAULT_LEADERBOARD;
         if (version < 10) {
           s.watch = DEFAULT_WATCH;
           const modules = (s.enabledModules as string[]) ?? [];
           if (s.preset !== 'minimal' && !modules.includes('wearables')) s.enabledModules = [...modules, 'wearables'];
         }
         if (version < 11) s.watch = { ...DEFAULT_WATCH, ...(s.watch as Partial<WatchSettings>) };
+        // Metakai Trainer has no Google Drive backup or global leaderboards; the gym account replaces both.
+        if (version < 12) {
+          delete s.drive;
+          delete s.leaderboard;
+        }
         return s as never;
       },
     },

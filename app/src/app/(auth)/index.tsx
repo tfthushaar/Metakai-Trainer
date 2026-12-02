@@ -5,7 +5,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { pickAndRestoreBackup } from '../../core/backup';
 import { getActivePhase, getProfile } from '../../core/db/repo';
-import { connectDrive, restoreFromDrive } from '../../core/drive';
 import { useSettings } from '../../core/store/settings';
 import { useTheme } from '../../core/theme/ThemeProvider';
 import { SPACE } from '../../core/theme/typography';
@@ -31,28 +30,13 @@ function LogoRings() {
 export default function Welcome() {
   const insets = useSafeAreaInsets();
   const setSettings = useSettings((s) => s.set);
-  const [restoring, setRestoring] = useState<'drive' | 'file' | null>(null);
+  const [restoring, setRestoring] = useState<'file' | null>(null);
 
   /** After a restore, skip onboarding when the backup brought a profile. */
   const finishRestore = () => {
     const onboarded = getProfile() != null && getActivePhase() != null;
     setSettings({ authMode: 'guest', onboarded });
     if (!onboarded) toast('Backup restored. Finish setting up your goal.');
-  };
-
-  const fromDrive = async () => {
-    setRestoring('drive');
-    try {
-      const email = await connectDrive();
-      if (!email) return;
-      setSettings({ drive: { ...useSettings.getState().drive, email } });
-      if (await restoreFromDrive()) finishRestore();
-      else toast(`No Metakai backup found in ${email}'s Drive.`);
-    } catch (e) {
-      toast(e instanceof Error ? e.message : 'Could not restore from Google Drive.');
-    } finally {
-      setRestoring(null);
-    }
   };
 
   const fromFile = async () => {
@@ -87,10 +71,9 @@ export default function Welcome() {
 
       <Animated.View entering={enterUp(5)} style={styles.actions}>
         <Button title="Get started" onPress={() => setSettings({ authMode: 'guest' })} />
-        <Button title="Restore from Google Drive" variant="gray" icon="cloud" onPress={fromDrive} loading={restoring === 'drive'} disabled={restoring != null} />
         <Button title="Restore from a backup file" variant="plain" onPress={fromFile} loading={restoring === 'file'} disabled={restoring != null} />
         <Text variant="footnote" tone="tertiary" align="center">
-          No account needed. Your data stays on this phone, with optional backup to your own Google Drive.
+          
         </Text>
       </Animated.View>
     </View>

@@ -95,20 +95,9 @@ export default function You() {
       </ListGroup>
 
       <ListGroup header="Data" index={3}>
-        <ListRow
-          icon={settings.drive.enabled ? 'cloud' : 'cloudOff'}
-          title="Backup & sync"
-          subtitle={
-            settings.drive.enabled
-              ? settings.drive.lastSyncedAt
-                ? `Google Drive · ${new Date(settings.drive.lastSyncedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`
-                : 'Google Drive'
-              : 'Only on this phone'
-          }
-          onPress={() => router.push('/settings/backup')}
-        />
+        <ListRow icon="arrowUp" title="Backup file" onPress={() => router.push('/settings/backup')} />
         <ListRow icon="sparkles" title="AI" value={hasAiKey(aiKeys) ? 'On' : 'Off'} onPress={() => router.push('/settings/ai')} />
-          <ListRow icon="trash" title="Manage data" onPress={() => router.push('/settings/data')} />
+        <ListRow icon="trash" title="Manage data" onPress={() => router.push('/settings/data')} />
       </ListGroup>
 
       <Text variant="footnote" tone="tertiary" align="center" style={{ marginTop: SPACE.xxl }}>

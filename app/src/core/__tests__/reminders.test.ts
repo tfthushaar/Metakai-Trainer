@@ -11,6 +11,7 @@ jest.mock('../store/settings', () => {
 
 import { CONTENT, reminderOffered, syncReminders } from '../reminders';
 import { DEFAULT_REMINDERS, REMINDER_IDS } from '../../lib/reminders';
+import { APP_LINK, appLink } from '../../core/appInfo';
 
 const notifications = jest.requireMock('../notify') as {
   cancelNotification: jest.Mock<Promise<void>, [string]>;
@@ -54,9 +55,9 @@ describe('syncReminders', () => {
     expect(await syncReminders()).toBe(true);
     expect(ids()).toEqual(['reminder-weighIn', 'reminder-workout-2', 'reminder-workout-5', 'reminder-review']);
     const [weighIn, monday] = scheduled();
-    expect(weighIn).toMatchObject({ channel: 'reminders', title: CONTENT.weighIn.title, url: 'metakai://log-weight', when: { kind: 'daily', hour: 7, minute: 30 } });
-    expect(monday).toMatchObject({ url: 'metakai://start-workout', when: { kind: 'weekly', weekday: 2, hour: 17, minute: 30 } });
-    expect(scheduled()[3]).toMatchObject({ url: 'metakai://checkin', when: { kind: 'weekly', weekday: 7, hour: 18, minute: 0 } });
+    expect(weighIn).toMatchObject({ channel: 'reminders', title: CONTENT.weighIn.title, url: appLink('log-weight'), when: { kind: 'daily', hour: 7, minute: 30 } });
+    expect(monday).toMatchObject({ url: appLink('start-workout'), when: { kind: 'weekly', weekday: 2, hour: 17, minute: 30 } });
+    expect(scheduled()[3]).toMatchObject({ url: appLink('checkin'), when: { kind: 'weekly', weekday: 7, hour: 18, minute: 0 } });
   });
 
   it('repeats water through the day', async () => {
@@ -113,7 +114,7 @@ describe('what each reminder says', () => {
     for (const id of REMINDER_IDS) {
       expect(CONTENT[id].title.length).toBeGreaterThan(0);
       expect(CONTENT[id].body.length).toBeGreaterThan(0);
-      expect(CONTENT[id].url).toMatch(/^metakai:\/\//);
+      expect(CONTENT[id].url.startsWith(APP_LINK)).toBe(true);
     }
   });
 

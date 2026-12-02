@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { bodyInput, useBody } from '../core/goals/useBody';
 import { startPhase, updatePhase } from '../core/db/repo';
@@ -25,6 +25,7 @@ import { NumberPrompt } from '../ui/NumberPrompt';
 import { PressableScale } from '../ui/PressableScale';
 import { Text } from '../ui/Text';
 import { toast } from '../ui/Toast';
+import { Alert } from '../ui/Alert';
 
 const RATE_STEPS: Record<string, number[]> = {
   '-1': [0.25, 0.5, 0.75, 1.0, 1.25],

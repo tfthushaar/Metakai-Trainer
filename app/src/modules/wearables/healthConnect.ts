@@ -20,8 +20,9 @@ import {
 
 import { healthConnectTypeFor, watchSessionFor, type OriginSample, type SleepInterval, type SleepStage } from '../../lib/wearables';
 import type { HealthSource, ImportedWorkout, WatchMetric } from './types';
+import { APP_ID } from '../../core/appInfo';
 
-const OWN_PACKAGE = 'com.tfthushaar.metakai';
+const OWN_PACKAGE = APP_ID;
 const PLAY_LISTING = 'market://details?id=com.google.android.apps.healthdata';
 
 /** Friendly names for the apps that usually write watch data into Health Connect. */

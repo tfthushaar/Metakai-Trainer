@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { useQuery } from '../core/db/useQuery';
@@ -30,6 +30,7 @@ import { layout } from '../ui/motion';
 import { PressableScale } from '../ui/PressableScale';
 import { Screen } from '../ui/Screen';
 import { Text } from '../ui/Text';
+import { Alert } from '../ui/Alert';
 
 const TIMINGS: SupplementTiming[] = ['morning', 'pre', 'post', 'evening', 'any'];
 

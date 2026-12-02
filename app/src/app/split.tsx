@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { useQuery } from '../core/db/useQuery';
@@ -36,6 +36,7 @@ import { PressableScale } from '../ui/PressableScale';
 import { Screen } from '../ui/Screen';
 import { Text } from '../ui/Text';
 import { toast } from '../ui/Toast';
+import { Alert } from '../ui/Alert';
 
 const DAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const TABLES = ['splits', 'routines', 'routine_items'] as const;

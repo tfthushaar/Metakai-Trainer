@@ -1,5 +1,5 @@
 /**
- * Browsers have no keychain, so the web build keeps these values (AI keys, leaderboard session) in
+ * Browsers have no keychain, so the web build keeps these values (AI keys, the gym account session) in
  * this site's localStorage, which only pages from this origin can read.
  */
 const PREFIX = 'metakai.secure.';

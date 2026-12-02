@@ -31,7 +31,7 @@ export async function lookupBarcode(code: string): Promise<CustomFood | null> {
   if (saved) return saved;
 
   const url = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,product_name_en,brands,serving_quantity,serving_size,nutriments`;
-  const res = await fetch(url, { headers: { 'User-Agent': 'Metakai/0.4 (https://github.com/tfthushaar/metakai)' } });
+  const res = await fetch(url, { headers: { 'User-Agent': 'MetakaiTrain/2.0 (https://github.com/tfthushaar/Metakai-Trainer)' } });
   if (!res.ok) {
     if (res.status === 404) return null;
     throw new Error('Food database is unavailable. Try again shortly.');

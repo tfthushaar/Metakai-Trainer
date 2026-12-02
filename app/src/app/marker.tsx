@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Alert, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { useQuery } from '../core/db/useQuery';
@@ -13,6 +13,7 @@ import { Icon } from '../ui/Icon';
 import { PressableScale } from '../ui/PressableScale';
 import { Screen } from '../ui/Screen';
 import { Text } from '../ui/Text';
+import { Alert } from '../ui/Alert';
 
 function Trend({ series, width, color, color2 }: { series: { a: number; b: number | null }[]; width: number; color: string; color2: string }) {
   const h = 120;

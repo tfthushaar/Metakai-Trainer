@@ -1,4 +1,4 @@
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useQuery } from '../core/db/useQuery';
 import { useTheme } from '../core/theme/ThemeProvider';
@@ -19,6 +19,7 @@ import { Button } from '../ui/Button';
 import { haptic } from '../ui/haptics';
 import { Text } from '../ui/Text';
 import { toast } from '../ui/Toast';
+import { Alert } from '../ui/Alert';
 
 type ScaleKey = Exclude<keyof CheckInAnswers, 'sleepHours'>;
 

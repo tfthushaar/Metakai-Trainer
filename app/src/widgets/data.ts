@@ -8,6 +8,7 @@ import { sumMacros } from '../modules/food/parse';
 import { readinessFor } from '../modules/recovery/repo';
 import { sleepNight, watchSleep } from '../modules/wearables/repo';
 import type { WidgetIcon } from './icons';
+import { appLink } from '../core/appInfo';
 
 /** Everything the home screen widgets show, read straight from the database. */
 
@@ -68,20 +69,20 @@ export interface QuickAction {
 
 /** The + menu's shortcuts, as the widget shows them: short labels and a link for each. */
 const ACTIONS: Record<string, Omit<QuickAction, 'id'>> = {
-  logFood: { label: 'Food', icon: 'utensils', uri: 'metakai://log-food' },
-  weighIn: { label: 'Weigh in', icon: 'scale', uri: 'metakai://log-weight' },
-  quickAdd: { label: 'Calories', icon: 'flame', uri: 'metakai://quick-add' },
-  recipes: { label: 'Recipes', icon: 'sparkles', uri: 'metakai://recipes' },
+  logFood: { label: 'Food', icon: 'utensils', uri: appLink('log-food') },
+  weighIn: { label: 'Weigh in', icon: 'scale', uri: appLink('log-weight') },
+  quickAdd: { label: 'Calories', icon: 'flame', uri: appLink('quick-add') },
+  recipes: { label: 'Recipes', icon: 'sparkles', uri: appLink('recipes') },
   water: { label: '+250 ml', icon: 'droplet', uri: null },
-  workout: { label: 'Workout', icon: 'dumbbell', uri: 'metakai://start-workout' },
-  logWorkout: { label: 'Log lift', icon: 'check', uri: 'metakai://quick-workout' },
-  record: { label: 'Record', icon: 'navigation', uri: 'metakai://record' },
-  logCardio: { label: 'Cardio', icon: 'footprints', uri: 'metakai://log-cardio' },
-  intervals: { label: 'Intervals', icon: 'timer', uri: 'metakai://interval-timer' },
-  checkIn: { label: 'Check in', icon: 'heartPulse', uri: 'metakai://recovery' },
-  logMarker: { label: 'Health', icon: 'heartPulse', uri: 'metakai://log-marker' },
-  photo: { label: 'Photo', icon: 'user', uri: 'metakai://photos' },
-  measure: { label: 'Measure', icon: 'ruler', uri: 'metakai://log-measurements' },
+  workout: { label: 'Workout', icon: 'dumbbell', uri: appLink('start-workout') },
+  logWorkout: { label: 'Log lift', icon: 'check', uri: appLink('quick-workout') },
+  record: { label: 'Record', icon: 'navigation', uri: appLink('record') },
+  logCardio: { label: 'Cardio', icon: 'footprints', uri: appLink('log-cardio') },
+  intervals: { label: 'Intervals', icon: 'timer', uri: appLink('interval-timer') },
+  checkIn: { label: 'Check in', icon: 'heartPulse', uri: appLink('recovery') },
+  logMarker: { label: 'Health', icon: 'heartPulse', uri: appLink('log-marker') },
+  photo: { label: 'Photo', icon: 'user', uri: appLink('photos') },
+  measure: { label: 'Measure', icon: 'ruler', uri: appLink('log-measurements') },
 };
 
 /** The user's own quick actions, in their order, as arranged in You → Layout. */

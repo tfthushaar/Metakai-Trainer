@@ -2,18 +2,19 @@ import { isAvailable, type ModuleId } from './features/registry';
 import { cancelNotification, notificationsAllowed, scheduleNotification } from './notify';
 import { DEFAULT_REMINDERS, REMINDER_FEATURE, REMINDER_IDS, notificationId, slotKeys, slotsFor, type ReminderId } from '../lib/reminders';
 import { useSettings } from './store/settings';
+import { appLink } from './appInfo';
 
-/** What each reminder says, and the screen tapping it opens (`metakai://` opens Today). */
+/** What each reminder says, and the screen tapping it opens (appLink('') opens Today). */
 export const CONTENT: Record<ReminderId, { title: string; body: string; url: string }> = {
-  weighIn: { title: 'Morning weigh-in', body: 'Step on the scale before breakfast.', url: 'metakai://log-weight' },
-  logFood: { title: 'Log today’s food', body: 'Anything missing from today? It takes a sentence.', url: 'metakai://log-food' },
-  photos: { title: 'Progress photo day', body: 'Front, side and back, same spot as last time.', url: 'metakai://photos' },
-  workout: { title: 'Time to train', body: 'Your workout is ready when you are.', url: 'metakai://start-workout' },
-  checkIn: { title: 'Morning check-in', body: 'How ready do you feel today? It takes 30 seconds.', url: 'metakai://recovery' },
-  review: { title: 'Weekly check-in', body: 'See how your week went and adjust your targets.', url: 'metakai://checkin' },
-  water: { title: 'Time for water', body: 'A glass now keeps you on track.', url: 'metakai://' },
-  supplements: { title: 'Supplements', body: 'Take today’s supplements and tick them off.', url: 'metakai://health' },
-  habits: { title: 'Habits', body: 'Tick off what you’ve done today.', url: 'metakai://habits' },
+  weighIn: { title: 'Morning weigh-in', body: 'Step on the scale before breakfast.', url: appLink('log-weight') },
+  logFood: { title: 'Log today’s food', body: 'Anything missing from today? It takes a sentence.', url: appLink('log-food') },
+  photos: { title: 'Progress photo day', body: 'Front, side and back, same spot as last time.', url: appLink('photos') },
+  workout: { title: 'Time to train', body: 'Your workout is ready when you are.', url: appLink('start-workout') },
+  checkIn: { title: 'Morning check-in', body: 'How ready do you feel today? It takes 30 seconds.', url: appLink('recovery') },
+  review: { title: 'Weekly check-in', body: 'See how your week went and adjust your targets.', url: appLink('checkin') },
+  water: { title: 'Time for water', body: 'A glass now keeps you on track.', url: appLink('') },
+  supplements: { title: 'Supplements', body: 'Take today’s supplements and tick them off.', url: appLink('health') },
+  habits: { title: 'Habits', body: 'Tick off what you’ve done today.', url: appLink('habits') },
 };
 
 /** Whether a reminder is on offer: the feature it belongs to, if any, is switched on. */

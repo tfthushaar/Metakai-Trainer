@@ -1,31 +1,7 @@
-// Adds build values that come from environment variables (app/.env) to app.json, and drops what the
-// free-software build can't use (see flavor.js).
-const { isFoss, PROPRIETARY } = require('./flavor');
-
-const pluginName = (plugin) => (Array.isArray(plugin) ? plugin[0] : plugin);
-
+// Adds build values that come from environment variables to app.json.
+//   METAKAI_BASE_URL  Path the web app is served from. Empty (the default) serves it at the site root,
+//                     which is how Vercel hosts it. Set it, e.g. /app, to host it in a sub-folder.
 module.exports = ({ config }) => {
-  // Google Sign-In on iOS needs the reversed iOS OAuth client ID as a URL scheme.
-  const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
-  let plugins = config.plugins.map((plugin) =>
-    plugin === '@react-native-google-signin/google-signin' && iosClientId
-      ? [plugin, { iosUrlScheme: `com.googleusercontent.apps.${iosClientId.replace('.apps.googleusercontent.com', '')}` }]
-      : plugin,
-  );
-  if (!isFoss()) return { ...config, plugins };
-
-  plugins = plugins.filter((plugin) => !PROPRIETARY.includes(pluginName(plugin)));
-
-  // The free build signs in to Google in a browser tab, which comes back to the app on the OAuth
-  // client's own URL scheme (com.googleusercontent.apps.<client id>).
-  const clientId = process.env.EXPO_PUBLIC_GOOGLE_NATIVE_CLIENT_ID || iosClientId;
-  const intentFilters = [...(config.android?.intentFilters ?? [])];
-  if (clientId) {
-    intentFilters.push({
-      action: 'VIEW',
-      category: ['DEFAULT', 'BROWSABLE'],
-      data: [{ scheme: `com.googleusercontent.apps.${clientId.replace('.apps.googleusercontent.com', '')}` }],
-    });
-  }
-  return { ...config, plugins, android: { ...config.android, intentFilters } };
+  const baseUrl = (process.env.METAKAI_BASE_URL ?? '').replace(/\/+$/, '');
+  return { ...config, experiments: { ...config.experiments, baseUrl } };
 };

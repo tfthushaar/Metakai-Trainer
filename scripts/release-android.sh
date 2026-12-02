@@ -23,15 +23,11 @@ if [ -e .env.local ]; then
   exit 1
 fi
 
-# This is the standard build, with Google Play services. The free-software one is scripts/release-foss.sh.
-unset METAKAI_FLAVOR
-node ../scripts/flavor.mjs standard
-
 VERSION="$(node -p "require('./app.json').expo.version")"
 npx expo prebuild --platform android --clean --no-install
 (cd android && ./gradlew bundleRelease assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a)
 
 mkdir -p "$ROOT/dist"
-cp android/app/build/outputs/bundle/release/app-release.aab "$ROOT/dist/metakai-$VERSION.aab"
-cp android/app/build/outputs/apk/release/app-release.apk "$ROOT/dist/metakai-$VERSION.apk"
-echo "Built dist/metakai-$VERSION.aab and dist/metakai-$VERSION.apk"
+cp android/app/build/outputs/bundle/release/app-release.aab "$ROOT/dist/metakai-train-$VERSION.aab"
+cp android/app/build/outputs/apk/release/app-release.apk "$ROOT/dist/metakai-train-$VERSION.apk"
+echo "Built dist/metakai-train-$VERSION.aab and dist/metakai-train-$VERSION.apk"

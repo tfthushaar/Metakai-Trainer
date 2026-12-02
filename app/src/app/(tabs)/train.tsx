@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useQuery } from '../../core/db/useQuery';
 import { useLayout } from '../../core/store/layouts';
@@ -34,6 +34,7 @@ import { ListGroup, ListRow } from '../../ui/List';
 import { PressableScale } from '../../ui/PressableScale';
 import { Screen } from '../../ui/Screen';
 import { Text } from '../../ui/Text';
+import { Alert } from '../../ui/Alert';
 
 const TABLES = ['workouts', 'workout_exercises', 'workout_sets', 'routines', 'routine_items', 'splits'] as const;
 const DAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];

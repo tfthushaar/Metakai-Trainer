@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useBody } from '../core/goals/useBody';
 import { useQuery } from '../core/db/useQuery';
@@ -20,6 +20,7 @@ import { Icon } from '../ui/Icon';
 import { PressableScale } from '../ui/PressableScale';
 import { Screen } from '../ui/Screen';
 import { Text } from '../ui/Text';
+import { Alert } from '../ui/Alert';
 
 export default function Body() {
   const router = useRouter();

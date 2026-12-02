@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useBody } from '../core/goals/useBody';
 import { useSettings } from '../core/store/settings';
@@ -20,6 +20,7 @@ import { PressableScale } from '../ui/PressableScale';
 import { Screen } from '../ui/Screen';
 import { NumberPrompt } from '../ui/NumberPrompt';
 import { Text } from '../ui/Text';
+import { Alert } from '../ui/Alert';
 
 const FIELDS: { key: keyof MacroTargets; label: string; unit: string; step: number }[] = [
   { key: 'kcal', label: 'Calories', unit: 'kcal', step: 50 },

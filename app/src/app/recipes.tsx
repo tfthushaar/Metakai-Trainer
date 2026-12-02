@@ -1,7 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { hasAiKey, useAiKeys } from '../core/aiKey';
 import { AiUnavailable, routeChat } from '../core/aiRouter';
@@ -37,6 +37,7 @@ import { Screen } from '../ui/Screen';
 import { Text } from '../ui/Text';
 import { TextField } from '../ui/TextField';
 import { toast } from '../ui/Toast';
+import { Alert } from '../ui/Alert';
 
 function slotNow(): MealSlot {
   const h = new Date().getHours();

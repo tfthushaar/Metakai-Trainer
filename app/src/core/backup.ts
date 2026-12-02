@@ -27,7 +27,7 @@ interface Backup {
 }
 
 /** Settings that belong to this phone rather than to the user's data. */
-const DEVICE_SETTINGS = ['authMode', 'onboarded', 'appLock', 'drive', 'leaderboard', 'watch'];
+const DEVICE_SETTINGS = ['authMode', 'onboarded', 'appLock', 'watch', 'account'];
 
 const schemaVersion = () => getDb().getFirstSync<{ user_version: number }>('PRAGMA user_version')?.user_version ?? 0;
 

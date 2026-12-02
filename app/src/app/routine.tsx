@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { useQuery } from '../core/db/useQuery';
@@ -32,6 +32,7 @@ import { PressableScale } from '../ui/PressableScale';
 import { NumberPrompt } from '../ui/NumberPrompt';
 import { Screen } from '../ui/Screen';
 import { Text } from '../ui/Text';
+import { Alert } from '../ui/Alert';
 
 const REST_OPTIONS = [60, 90, 120, 180];
 const DAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];

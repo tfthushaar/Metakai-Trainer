@@ -1,7 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
 
 import { setAiKey, testAiKey, useAiKeys, type AiProvider } from '../../core/aiKey';
 import { useTheme } from '../../core/theme/ThemeProvider';
@@ -14,6 +14,7 @@ import { Screen } from '../../ui/Screen';
 import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
 import { toast } from '../../ui/Toast';
+import { Alert } from '../../ui/Alert';
 
 const PROVIDERS: { id: AiProvider; name: string; placeholder: string; url: string; how: string; pattern: RegExp }[] = [
   {

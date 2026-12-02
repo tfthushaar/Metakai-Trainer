@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 
 import { useQuery } from '../core/db/useQuery';
@@ -20,6 +20,7 @@ import { PressableScale } from '../ui/PressableScale';
 import { Screen } from '../ui/Screen';
 import { Text } from '../ui/Text';
 import { toast } from '../ui/Toast';
+import { Alert } from '../ui/Alert';
 
 const TABLES = ['workouts', 'workout_exercises', 'workout_sets'] as const;
 const FEEL = ['Rough', 'Hard', 'Solid', 'Great', 'Best ever'];
