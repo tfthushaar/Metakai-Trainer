@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds a signed Play Store bundle (.aab) and a sideloadable APK into dist/.
+# Builds the Android apps into dist/: Metakai Train (members: a Play Store bundle and an APK) and
+# Metakai Coach (gym staff: an APK of the dashboard in a native shell), both signed with the same key.
 # Needs the Android SDK and the upload key in ~/.metakai-signing (metakai-release.jks, credentials.txt).
 set -euo pipefail
 
@@ -31,3 +32,12 @@ mkdir -p "$ROOT/dist"
 cp android/app/build/outputs/bundle/release/app-release.aab "$ROOT/dist/metakai-train-$VERSION.aab"
 cp android/app/build/outputs/apk/release/app-release.apk "$ROOT/dist/metakai-train-$VERSION.apk"
 echo "Built dist/metakai-train-$VERSION.aab and dist/metakai-train-$VERSION.apk"
+
+# Metakai Coach: the dashboard's web build inside its Capacitor shell (coach/android).
+cd "$ROOT/coach"
+COACH_VERSION="$(node -p "require('./package.json').version")"
+npm run build
+npx cap sync android
+(cd android && ./gradlew assembleRelease)
+cp android/app/build/outputs/apk/release/app-release.apk "$ROOT/dist/metakai-coach-$COACH_VERSION.apk"
+echo "Built dist/metakai-coach-$COACH_VERSION.apk"

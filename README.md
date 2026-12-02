@@ -1,122 +1,92 @@
 <div align="center">
 
-<img src="store/assets/play-icon-512.png" alt="" width="96">
+<img src="app/public/icons/icon-192.png" alt="" width="88">
 
-# Metakai
+# Metakai Trainer
 
-**Build the body you want.**
+**Coaching software for gyms. Your brand, your members, your coaches.**
 
-Food, training, runs, recovery and progress in one private app that works with your watch.<br>
-No ads. No account. Your data stays on your phone.
+Give every member an app in your gym's colours, see who needs you today, and coach them between sessions, from your phone or your desk.
 
-[**Download for Android**](https://github.com/tfthushaar/metakai/releases/latest) · [**Open on iPhone or the web**](https://tfthushaar.github.io/metakai/app/) · [Privacy](https://tfthushaar.github.io/metakai/privacy.html) · [Terms](https://tfthushaar.github.io/metakai/terms.html)
-
-<a href="https://tfthushaar.github.io/metakai/assets/metakai.mp4">
-  <img src="docs/assets/metakai-preview.gif" alt="Metakai in under a minute: food, calories and recipes, training and PRs, ranks, GPS runs, watch sync, progress, recovery and themes. Click to watch with sound." width="100%">
-</a>
-
-<sub>▶ <a href="https://tfthushaar.github.io/metakai/assets/metakai.mp4">Watch with sound</a></sub>
+[**Register your gym**](https://metakai-coach.vercel.app/#register) · [**Open the member app**](https://metakai-train.vercel.app) · [Privacy](https://metakai-train.vercel.app/legal/privacy.html) · [Terms](https://metakai-train.vercel.app/legal/terms.html)
 
 </div>
 
 <p align="center">
-  <img src="docs/assets/screen-today.jpg" alt="Today: calories left, macros and weight trend" width="24%">
-  <img src="docs/assets/screen-progress.jpg" alt="Progress: weight trend, forecast and goal date" width="24%">
-  <img src="docs/assets/screen-physique.jpg" alt="Physique pass: a rank for every muscle group" width="24%">
-  <img src="docs/assets/screen-train.jpg" alt="Train: today's workout, split and cardio" width="24%">
+  <img src="docs/screenshots/coach-home.png" alt="Metakai Coach home: members, who needs attention today, and the gym's invite link" width="100%">
 </p>
 
-Cutting, bulking, recomposing or maintaining: set a goal and get calorie and macro targets built from your body. Log meals the way you'd say them, train with a logger that remembers your last session, and watch a forecast turn your trend weight into a goal date. Everything you don't need switches off.
+<p align="center">
+  <img src="docs/screenshots/app-welcome.png" alt="The member app opened from a gym's link, in the gym's colours" width="24%">
+  <img src="docs/screenshots/app-today.png" alt="A member's Today screen with their coach and gym news" width="24%">
+  <img src="docs/screenshots/app-coach.png" alt="The coach screen: messages, the plan from the coach and the weekly check-in" width="24%">
+  <img src="docs/screenshots/app-leaderboard.png" alt="The gym leaderboard" width="24%">
+</p>
 
-## Food
+## Up and running in five minutes
 
-- **Type meals in plain words.** “2 rotis, 1 katori dal and 150g paneer” becomes itemised calories, protein, carbs, fat and fiber.
-- **A food database that works offline,** with Indian and international dishes, barcode scanning, saved meals and quick add.
-- **Your calories, your call.** Follow a weekly pace, or set your own daily calories and watch the macros, goal date and forecast follow.
-- **Recipe ideas** from the ingredients you have. List them or take a photo, and get recipes that fit what's left of your day.
-- **Unknown foods** are looked up with your own free Gemini or Groq key, then saved for offline use.
+1. **Register your gym.** Name, colours, logo and a welcome line. You see exactly what members will see as you go.
+2. **Send one link.** Paste it on WhatsApp or print the QR code for the front desk. Members tap it, join in a minute, and land in an app with your name and colours.
+3. **Add your trainers.** Each gets a username and their own link, so members who join through it are theirs.
 
-## Progress
+No app store, no installation, nothing to set up on members' phones. It works in any browser, and members can add it to their home screen.
 
-- **A goal date you can trust,** forecast from your trend weight rather than day-to-day noise.
-- **Goals for every phase:** cut, lean bulk, bulk, recomp, maintain, mini cut, diet break, reverse diet, strength focus and event prep.
-- **Weekly check-ins** with suggested adjustments, plus short notes from an optional AI coach.
-- **Body tracking:** measurements, body fat, lean mass, FFMI and private progress photos with a before/after slider.
+## For owners and trainers
 
-## Training
+<p align="center">
+  <img src="docs/screenshots/coach-member.png" alt="A member's page: an AI brief of their last few weeks, with their numbers" width="100%">
+</p>
 
-- **876 exercises** with demos, or add your own.
-- **A workout logger** with your previous performance, warm-ups, a rest timer, PR detection and a plate calculator.
-- **Log a finished workout in one line:** `bench 3x8 60`.
-- **Ready-made splits** (Push/Pull/Legs, Upper/Lower, Full body, PHUL, Arnold, Bro split) or build your own.
-- **Progressive overload** tracking, weekly muscle volume and strength standards.
+- **Know who needs you today.** Members who've gone quiet, missed sessions, stopped logging food or are drifting from their goal rise to the top, and you decide what counts.
+- **Every member at a glance.** Weight trend against their goal, calories and protein against target, sessions against plan, readiness and sleep, top lifts, and everything they log, in charts you can also read as tables.
+- **Plans that land in their app.** Build a workout in seconds from 876 exercises, save templates for the whole gym, and schedule them on the days that suit. They appear in the member's app by themselves.
+- **Targets they actually follow.** Set calories, macros, water, steps and sessions, next to what the app works out for them.
+- **Weekly check-ins.** Members tell you how the week went in a few taps, with their numbers attached. You reply, and they see it in the app.
+- **Messages and private notes.** Talk to members where they log, and keep notes only your team can see.
+- **Your gym's feed.** Post news, invite members to events and see who's coming, and run competitions with live leaderboards.
+- **Your team.** Add trainers, choose whether they see every member or only their own, assign members and reset passwords.
+- **Made to fit.** Your colours, logo and welcome; the features members start with; the columns you see and the warning signs you care about.
 
-## Runs and rides
+<p align="center">
+  <img src="docs/screenshots/coach-charts.png" alt="Charts for weight, calories, sessions, readiness and sleep" width="49%">
+  <img src="docs/screenshots/coach-feed.png" alt="The gym feed with a competition, an event and news" width="49%">
+</p>
 
-- **GPS recording** for runs, walks, hikes and rides, with live pace, spoken splits and your route, even with the screen off.
-- **Best efforts** from 1 km to marathon, elevation gain and per-km or per-mile splits.
-- **Any other cardio** in a tap, plus a Tabata, HIIT and EMOM interval timer.
+## For members
 
-## Watches
+- **Join with one tap** from your gym's link, with your phone number or email.
+- **Log in seconds.** Type a meal the way you'd say it, such as "2 rotis, dal and paneer", or snap a photo of your plate. Workouts remember last time, and a weigh-in is one swipe.
+- **Your coach in your pocket.** Your plan, your targets, your weekly check-in and a chat, all in one place.
+- **Your gym, together.** News, events and competitions, and a leaderboard you can join under any name you like.
+- **Your watch, too.** Steps, sleep and heart rate from Health Connect or Apple Health in the phone app, and live heart rate from a chest strap or watch in Chrome or Edge.
+- **Works offline,** on any phone or computer, and keeps everything safe in your account if you switch devices.
+- **You choose what your coach sees,** category by category, and can change it any time.
 
-- **Bring your watch data in:** steps, active calories, sleep with its stages, resting heart rate, HRV, VO2 max, blood oxygen, breathing rate, smart-scale weigh-ins and workouts from Samsung Galaxy Watch, Pixel Watch, Fitbit, Garmin, Withings, Oura, Polar, Amazfit and Xiaomi through Health Connect, or from Apple Watch and others through Apple Health.
-- **One overview for every device:** last night's sleep stages, readiness and each day's readings side by side, even when they come from different watches. Wear a ring to bed and a watch to the gym, and pick which app each kind of reading comes from.
-- **No doubled workouts:** a gym session or run you log here that your watch also recorded gets the watch's heart rate and calories instead of showing up twice. Everything else, from runs to yoga, lands in your activity log.
-- **Live heart rate** on screen while you lift or run, from chest straps and watches that broadcast it, with your average and peak saved to the session.
-- **Send it back:** your Metakai workouts and weigh-ins can show up in Health Connect or Apple Health too.
-- **Stays on your phone.** Watch data is read straight from Health Connect or Apple Health, never through anyone's server.
+<p align="center">
+  <img src="docs/screenshots/app-desktop.png" alt="The member app on a computer, with a side rail and cards in columns" width="100%">
+</p>
 
-## Recovery and health
+## AI where it helps.
 
-- **A readiness score** from your sleep and its stages, HRV and resting heart rate against your own normal, a 30-second morning check-in and your training load from every session. A watch alone, a check-in alone or both all work, and you can see what moved the score.
-- **Muscle recovery** for each muscle group.
-- **Supplements and health markers:** blood pressure, resting heart rate, HRV, glucose, steps and lab results.
-- **Habits** that tick themselves off from what you log.
+- **Members:** log a meal by describing it or taking a photo, get recipe ideas from what's in the kitchen, and read a short note on their week. No account with any AI company needed.
+- **Trainers:** a one-tap brief on any member, a draft reply to a check-in, a full program from one sentence ("4 days, fat loss, beginner, dumbbells only"), and a short list of who to contact today and what to say.
 
-## Ranks
+Every AI answer is marked as a suggestion, and daily limits keep it fair across your gym.
 
-- **Physique pass:** every muscle group ranked from Iron to Champion by your strength and consistency, compared with people of your sex, age, weight and height.
-- **Run pass:** your 1 km to marathon times, age-graded so every runner is ranked fairly.
-- **Over 50 achievements,** each shareable as a card.
-- **Optional leaderboards** by sex, age group, weight class, height, country or friends. Joining shares only a display name, rounded body stats and your scores, and leaving deletes them.
+## Simple enough for everyone
 
-## Make it yours
-
-- **Switch off whole features** you don't use; their tabs, cards and shortcuts disappear with them.
-- **Arrange every screen:** reorder or hide cards and shortcuts, and pick the tab the app opens on.
-- **Home screen widgets on Android:** calories left, today's readiness with last night's sleep, and a row of your own quick actions. They follow your theme, refresh as you log, and log a glass of water without opening the app.
-- **Reminders that fit your routine** on Android and iPhone: your weigh-in, food logging, water through the day, workouts on your training days, the morning check-in, the weekly review, supplements, habits and photo day. Each comes at a time you set, only for the features you use, and tapping it opens the right screen.
-- **Any colour you like:** light, dark or true black, preset accents, or a custom theme with your own accent, second colour and background.
-- **Text size, reduce motion, haptics** and metric or imperial units.
-
-## On iPhone and the web
-
-Until Metakai is on the App Store, the web app gives you the same food logging, training, progress, ranks, recipes, AI and themes on any iPhone or computer. Add it to your home screen and it opens full screen like an app, works offline and updates itself.
-
-- **Your data stays in that browser** on that device, just like on a phone. Connect Google Drive or export a backup file from **You → Backup & sync** to keep a copy.
-- **Phone-only for now:** watch sync and live heart rate, GPS run recording, progress photos, reminders and app lock. These come with the App Store app.
-- **Google sign-in** (for Drive and leaderboards) lasts an hour on the web; after that, **Back up now** signs you in again with one tap.
+Big, plain buttons and everyday words. One screen to join, one tap to log water, one tap to answer a check-in. Light or dark, larger text if you want it, and screen-reader friendly. On a phone it feels like an app; on a computer it uses the whole screen.
 
 ## Private by design
 
-- **On your phone, offline.** No account, no ads, no analytics.
-- **Backups in your own Google Drive,** in a hidden app folder, ready to restore onto a new phone. Or export a file.
-- **App lock** with fingerprint or face unlock, and one tap to erase everything.
-- **AI only when you ask,** with your own key, sending only the meal text or ingredient photos you choose to analyse.
-- **A build with no Google Play services,** for phones without Google's apps and for F-Droid. Reminders, GPS runs, barcode scanning, Google Drive backup and the leaderboards all work without Google Play services, Firebase or any other proprietary library.
+- **Each gym's data is walled off** from every other gym's, enforced by the database itself.
+- **Members decide** what their coaches see, and can download their data, leave a gym or delete their account at any time.
+- **Stored in India,** with consent recorded when members join, a guardian's consent for under-18s, and a privacy contact for your gym, in line with India's Digital Personal Data Protection Act.
 
-Read the full [privacy policy](https://tfthushaar.github.io/metakai/privacy.html).
+## Pricing
 
-## Get started
-
-1. **Android:** download the latest APK from [Releases](https://github.com/tfthushaar/metakai/releases/latest), open it and allow installs from that source. Updates install over the previous version and keep your data. Choose `metakai-<version>-foss.apk` if you want the build with no Google Play services.<br>
-   **iPhone:** open [the web app](https://tfthushaar.github.io/metakai/app/) in Safari, tap **Share → Add to Home Screen**, and open Metakai from your home screen.
-2. Tap **Get started** and answer a few questions about your body, activity and goal.
-3. Tap **+** to log food, weigh in, start a workout or record a run.
-4. Head to **You** to connect your watch, switch features off, arrange screens, change the theme, back up, or add a free AI key.
+Free while in early access.
 
 ---
 
-<sub>Calorie, macro, body composition, readiness, rank and calorie-burn figures are estimates for general fitness, not medical advice. Talk to a doctor or qualified professional before starting a diet or training program.</sub>
-
-<sub>Free and open source under the [MIT License](LICENSE). Building from source, architecture and release setup: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).</sub>
+<sub>Metakai Trainer is built on <a href="https://github.com/tfthushaar/metakai">Metakai</a>. Building or deploying it yourself? See the <a href="docs/DEVELOPMENT.md">developer guide</a>. MIT licensed.</sub>
