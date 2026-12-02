@@ -18,7 +18,7 @@ docs/       This guide and the README's screenshots
 | Dashboard | https://metakai-coach.vercel.app | `metakai-coach` | `coach/` |
 | Backend | Supabase project `metakai-trainer` (`ifveqsscwlvixyybpgbm`), Mumbai | | `supabase/` |
 
-Pushing to `main` deploys both apps. Each Vercel project builds only when its own folder changed (`ignoreCommand` in its `vercel.json`).
+Pushing to `main` deploys both apps. Each Vercel project builds only when its own folder changed since its last deployment (`ignoreCommand` in its `vercel.json`, comparing with `VERCEL_GIT_PREVIOUS_SHA`).
 
 ## Architecture
 
