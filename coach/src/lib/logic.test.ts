@@ -1,4 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { matchExercise, searchExercises } from './exercises';
@@ -89,5 +91,22 @@ describe('chart ticks', () => {
     const t = niceTicks(78.2, 81.6);
     expect(t[t.length - 1]).toBeGreaterThanOrEqual(81.6);
     expect(niceTicks(0, 1000)).toEqual([0, 500, 1000]);
+  });
+});
+
+describe('effects', () => {
+  it('use a block body, so a returned Promise is never taken for a cleanup', () => {
+    // scrollIntoView() returning a Promise once crashed the member page this way.
+    const root = fileURLToPath(new URL('..', import.meta.url));
+    const files: string[] = [];
+    (function walk(dir: string) {
+      for (const n of readdirSync(dir)) {
+        const p = join(dir, n);
+        if (statSync(p).isDirectory()) walk(p);
+        else if (/\.tsx?$/.test(n) && !n.endsWith('.test.ts')) files.push(p);
+      }
+    })(root);
+    const offenders = files.filter((f) => /useEffect\(\(\) => [^{(]/.test(readFileSync(f, 'utf8')));
+    expect(offenders).toEqual([]);
   });
 });

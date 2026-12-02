@@ -1,196 +1,122 @@
-# Development
+# Developer guide
 
-How Metakai is built, and how to build, sign and publish it yourself.
+How Metakai Trainer is built, run, tested and deployed.
+
+## What's in the repository
+
+```
+app/        Metakai Train, the member app: Expo (React Native) for Android, iOS and the web
+coach/      Metakai Coach, the dashboard for gym owners and trainers: Vite + React
+supabase/   The backend: database schema and row level security, edge functions, a live isolation test
+scripts/    Web build, Android release, exercise data and icon generators
+docs/       This guide and the README's screenshots
+```
+
+| | Production | Vercel project | Root |
+|---|---|---|---|
+| Member app | https://metakai-train.vercel.app | `metakai-train` | `app/` |
+| Dashboard | https://metakai-coach.vercel.app | `metakai-coach` | `coach/` |
+| Backend | Supabase project `metakai-trainer` (`ifveqsscwlvixyybpgbm`), Mumbai | | `supabase/` |
+
+Pushing to `main` deploys both apps. Each Vercel project builds only when its own folder changed (`ignoreCommand` in its `vercel.json`).
 
 ## Architecture
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-dark.svg">
-    <img src="assets/architecture-light.svg" alt="Metakai architecture: screens, feature modules, pure logic and local storage all run on the phone. Leaderboards, Gemini and Groq, Open Food Facts and Google Drive are optional connections." width="100%">
-  </picture>
-</p>
+**One platform, many gyms.** A gym registers on the dashboard and gets a join code (`/join/<code>` in the member app). Everything else hangs off that gym:
 
-- **Offline-first:** every screen reads from the local SQLite database through small repositories, and screens re-render when the tables they use change.
-- **Feature registry:** each module declares its dependencies and permissions. Screens, tabs, Today cards and shortcuts check it before rendering, and a tab with nothing left to show leaves the tab bar.
-- **Pure logic:** calculations live in `src/lib` as dependency-free, unit-tested functions, including energy and macros, predictions, 1RM and progression, body composition, GPS track maths, population strength norms and age grading, readiness, achievements and AI rate budgets.
-- **Watches:** `src/modules/wearables` reads and writes Health Connect on Android (`react-native-health-connect`) and Apple Health on iOS (`@kingstinct/react-native-healthkit`) behind one interface, and pairs Bluetooth heart rate sensors with `react-native-ble-plx`. Imports are de-duplicated by the health platform's record ID, and records Metakai wrote itself are skipped. Parsing and mapping live in `src/lib/wearables.ts`.
-- **Several devices:** every sleep night and daily reading keeps the app it came from (`origin`). A night comes from one app (the user's choice, else the one with stages and the most sleep) and each day's reading from one app, so two devices never add up or blend. Watch workouts that overlap a gym session or run logged in Metakai are linked to it (`external_id`) instead of imported again, and aren't sent back to the health app.
-- **Readiness:** `src/lib/recoveryScore.ts` combines sleep (with deep and REM share), HRV (log scale) and resting heart rate against a 30-day baseline from the same app, the check-in, and training load (TRIMP from heart rate, else sets or effort; 7 days against 28). With only a check-in it gives exactly the old `readiness()` score.
-- **Reminders:** `src/lib/reminders.ts` describes each reminder (daily, weekly, on chosen weekdays, or repeating through the day, like water) and the notifications it turns into. `src/core/reminders.ts` clears and schedules them from settings, one change at a time, and leaves out those whose feature is switched off. Everything goes through `src/core/notify.ts`, so the standard and free-software builds each use their own scheduler.
-- **Minimal backend:** the optional leaderboard is a small Cloudflare Worker with a D1 (SQLite) database in `cloud/`. It verifies Google or Apple sign-in, stores only derived scores, and precomputes score distributions every six hours to stay within the free tier. Every other network call goes directly from the phone to the service shown.
-- **Two Android builds, one source tree:** the standard build (Play Store, GitHub) uses Google Play services, Firebase and ML Kit for sign-in, notifications, GPS and barcode scanning. The free-software build (F-Droid, and the `-foss` APK on GitHub) has none of them: `*.foss.ts(x)` files stand in for their standard twins, and three small native modules in `app/foss-modules` replace the native parts. Everything else is shared. See [Free-software build](#free-software-build-and-f-droid).
+- `gyms`: name, code, branding (colours, logo, welcome, light or dark), the features members start with, whether trainers see every member, a privacy contact.
+- `profiles`: one per account, with its gym and role: `owner`, `trainer` or `member`. Staff sign in with a username (stored as `<username>@staff.metakai.app`); members with a phone number (`<91XXXXXXXXXX>@phone.metakai.app`) or an email. No mail is ever sent to those addresses.
+- `members`: a member's trainer, the categories they share, whether the cloud keeps everything or only what they share, and leaderboard opt-in.
+- `member_rows`: the member app's own tables, row by row (JSON), synced from the device.
+- `member_summaries`: figures the app works out (targets, trend weight, adherence, readiness, lifts) so the dashboard shows exactly what the member sees.
+- Coaching: `programs` (a member's workouts, or the gym's templates), `coach_targets`, `messages`, `checkins`, `trainer_notes`.
+- Feed: `posts` (news, events, competitions ranked on a metric) and `post_rsvps`.
+- `consents` (what each person agreed to, when, and the document version) and `ai_quota` (daily AI allowances).
 
-## Building from source
+**Isolation is in the database.** Row level security decides every read and write. Helper functions (`my_gym()`, `is_staff()`, `is_owner()`, `coaches(member)`, `can_view(member, category)`) answer "which gym is the caller in" and "may they coach this member", so data never crosses gyms and coaches see only the categories a member shares. `table_category()` maps each synced table to a sharing category; `app/src/lib/gymShare.ts` mirrors it. Accounts are only created by edge functions that check a gym code first; public sign-up is off.
 
-**Requirements:** Node.js 22+, Android Studio (SDK and an emulator or device), JDK 17. The app needs Android 8.0 (API 26) or newer, which Health Connect requires.
+Platform admins (`profiles.platform_admin`) can open any gym from the dashboard's All gyms page and act as its owner: `profiles.viewing_gym` is the gym they have open, and `my_gym()` follows it.
 
-```bash
-git clone https://github.com/tfthushaar/metakai.git
-cd metakai/app
-npm install
-npm test              # unit tests, plus database tests that run every migration on sql.js
-npm run typecheck     # TypeScript
-npx expo run:android  # build and run a development build
-```
+**The member app is offline-first.** It keeps its SQLite database (sql.js in IndexedDB on the web) as the main copy. `app/src/modules/gym/sync.ts` sends changed rows (`synced_at <> updated_at`, deletes included as tombstones) a few seconds after each edit, pulls rows changed elsewhere (`server_at` cursor with a two-minute overlap), and merges by `updated_at`, newest wins, on the server too (`member_rows_newest` trigger). One malformed row never stops the rest. Coach programs become routines in Train (`routines.source = 'coach'`), coach targets replace the phase's calorie and macro overrides while the member follows them, and the gym's colours drive the theme while the member keeps them on.
 
-### Android release builds
+**Edge functions** (`supabase/functions`):
 
-The signing config reads these environment variables:
-
-| Variable | Purpose |
-|---|---|
-| `METAKAI_KEYSTORE` | Path to the release keystore |
-| `METAKAI_KEYSTORE_PASSWORD` | Keystore password |
-| `METAKAI_KEY_ALIAS` | Key alias |
-| `METAKAI_KEY_PASSWORD` | Key password |
-
-`scripts/release-android.sh` sets them from `~/.metakai-signing` and builds a Play Store bundle and an APK into `dist/`. `scripts/release-foss.sh` builds the free-software APK the same way (below). Tagged pushes (`v*`) also build a signed APK through GitHub Actions when the matching `ANDROID_KEYSTORE_*` secrets are set.
-
-### Free-software build and F-Droid
-
-F-Droid only accepts apps that are free software all the way down, and the standard build isn't: sign-in, notifications, GPS and the barcode scanner sit on Google Play services, Firebase and ML Kit. The free-software build has none of that and still does everything, including Google Drive backup and the leaderboards.
-
-| | Standard build | Free-software build |
+| Function | Who calls it | What it does |
 |---|---|---|
-| Reminders and the rest timer | `expo-notifications` (Firebase) | `foss-modules/metakai-notify`: exact alarms from `AlarmManager`, kept across reboots |
-| GPS recording | `expo-location` and `expo-task-manager` (Play services) | `foss-modules/metakai-location`: Android's `LocationManager` in a foreground service |
-| Barcode scanning | `expo-camera` (ML Kit) | `foss-modules/metakai-scanner`: CameraX and ZXing |
-| Google sign-in | `@react-native-google-signin/google-signin` | OAuth code flow with PKCE in a browser tab: `src/core/google.foss.ts`, `src/lib/oauth.ts`, `src/app/oauth2redirect.tsx` |
+| `join` | anyone with a gym link | creates a member account, puts it in the gym (and with the trainer, for a trainer's code), records consent; limited per network address |
+| `register-gym` | anyone | creates a gym and its owner; limited per network address |
+| `staff` | signed in | owners add trainers and remove people; staff reset passwords; anyone deletes their own account; owners delete the gym |
+| `ai` | signed in | AI through Groq on the gym's key, with per-person, per-photo and per-gym daily limits |
 
-How the two builds are told apart:
+**AI** is only where it saves effort. Members: meals typed in their own words or photographed, recipe ideas, short weekly notes; the app's AI router (`app/src/core/aiRouter.ts`) uses the gym's AI first and the person's own Gemini or Groq key if they added one. Coaches: a member brief, a draft reply to a check-in, a program from one sentence (exercise names are matched to the app's library in `coach/src/lib/exercises.ts`), and who to contact today. Staff prompts are fixed in the function; the dashboard sends only the figures on screen, without contact details.
 
-- **`app/flavor.js`** decides. `METAKAI_FLAVOR=foss` or `standard` wins; without it, a tree that doesn't have the Google-backed packages installed (F-Droid removes them) is the free build. It also lists those packages.
-- **Metro** (`app/metro.config.js`) puts `foss.ts` and `foss.tsx` ahead of the usual extensions in the free build, so `notify.foss.ts` replaces `notify.ts`, `location.foss.ts` replaces `location.ts`, and so on. The free files re-export the standard ones' types, so the rest of the app can't tell.
-- **`app/app.config.js`** drops the Google-backed config plugins and adds the OAuth redirect to the manifest.
-- **`scripts/flavor.mjs`** points `app/package.json` at `foss-modules` (Expo autolinking's `nativeModulesDir`) and keeps the Google-backed packages out of autolinking. `foss` and `standard` undo each other and are safe to repeat.
+**Watches.** Phones read Health Connect (Android) and Apple Health (iOS) through `app/src/modules/wearables`; that data syncs to the account like everything else, so it also appears on the web and for coaches. Browsers can't read health apps; the web build gets live heart rate over Web Bluetooth in Chrome and Edge (`heartRate.web.ts`).
 
-To try the free build on an emulator:
+**Layout follows the window.** `app/src/ui/responsive.tsx` turns the tab bar into a side rail and the card screens into columns on wide browser windows; single screens keep a readable width. The dashboard uses fluid CSS grids and `clamp()`, with a side rail on computers and bottom navigation on phones.
 
-```bash
-cd app
-node ../scripts/flavor.mjs foss
-METAKAI_FLAVOR=foss npx expo run:android
-node ../scripts/flavor.mjs standard      # afterwards
-```
+## Running it
 
-To release it: commit, then `bash scripts/release-foss.sh`. It builds the APK with F-Droid's own recipe in F-Droid's own build server image (`scripts/fdroid-build.sh`), where `flavor.mjs foss --remove-packages --from-source` takes the Google-backed packages out of `package.json` and the lock file and compiles every Expo module from source. It then checks the result with `scripts/check-foss-apk.mjs`, which fails if any Google Play services, Firebase or ML Kit class, native library or manifest entry is left in the APK (run it on any APK you're unsure about), and signs it with the upload key into `dist/metakai-<version>-foss.apk`. F-Droid rebuilds the same commit and publishes this APK when the two match (below).
-
-**Google sign-in without Play services.** The Android OAuth client type only works through Play services, so the free build signs in with the browser instead. That needs a client that allows a custom URL scheme: create an **iOS** OAuth client with bundle ID `com.tfthushaar.metakai` and set `EXPO_PUBLIC_GOOGLE_NATIVE_CLIENT_ID` to its ID in `app/.env` (`EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` is the fallback). The browser returns to the app on `com.googleusercontent.apps.<client ID>:/oauth2redirect`, which `app.config.js` registers. There's no client secret, and the refresh token is kept in secure storage. Put the client ID after a comma in `GOOGLE_CLIENT_ID` in `cloud/wrangler.toml` and redeploy the Worker so it accepts the ID tokens. A leaderboard user ID comes from the Google account alone, so it's the same on both builds.
-
-**Exact alarms.** The free build declares `USE_EXACT_ALARM` (and `SCHEDULE_EXACT_ALARM` up to Android 12) so the rest timer and reminders arrive on time. Google Play restricts that permission to alarm and calendar apps, which is why the standard build doesn't use it.
-
-#### F-Droid
-
-- **Listing:** `fastlane/metadata/android/en-US` holds `title.txt`, `short_description.txt` (80 characters or fewer, no full stop), `full_description.txt`, the icon, feature graphic and phone screenshots in `images/`, and a `changelogs/<versionCode>.txt` of 500 characters or fewer for every release. Copy new screenshots from `store/assets`.
-- **Recipe:** `fdroid/com.tfthushaar.metakai.yml` is the file that goes into F-Droid's [fdroiddata](https://gitlab.com/fdroid/fdroiddata) repository as `metadata/com.tfthushaar.metakai.yml`. It checks out a commit, installs Node from Debian, removes the Google-backed packages, runs `expo prebuild` and builds an unsigned release APK. `UpdateCheckMode: Tags` with `AutoUpdateMode: Version` turns every new `v<version>` tag into an F-Droid version by itself, reading `version` and `android.versionCode` from `app/app.json`.
-- **Testing the recipe:** `bash scripts/fdroid-build.sh` lints it and builds the commit you have checked out in F-Droid's own build server image, with the same scanner F-Droid uses. It needs Docker and about 8 GB of memory, and the first run takes an hour or more; `METAKAI_FDROID_ABIS=arm64-v8a` makes it quicker. Run it after changing dependencies, Expo or the way the app is built: F-Droid's scanner rejects prebuilt binaries and unknown Maven repositories, and the recipe's `scanignore` and `scandelete` lists are what let the build through.
-- **Releasing:** raise `version` and `android.versionCode` in `app/app.json`, add `changelogs/<versionCode>.txt`, and commit. Then build the APK from that commit with `bash scripts/release-foss.sh`, tag the same commit `v<version>`, push the tag, and attach `dist/metakai-<version>-foss.apk` to the GitHub release next to the standard APK. Don't commit anything between building and tagging: F-Droid rebuilds the tagged commit and publishes our APK only if the two match.
-- **Signing and reproducible builds:** the recipe has `Binaries` (the `-foss.apk` on the GitHub release) and `AllowedAPKSigningKeys` (the SHA-256 of our signing certificate). F-Droid rebuilds each release, copies our signature onto its unsigned build and publishes our APK only if every byte matches; a release whose APK doesn't match is skipped. So the GitHub, F-Droid and sideloaded free-software builds all carry one signature and can update each other. This was chosen before the first F-Droid release because it can't be switched on afterwards.
-- **Anti-features:** `NonFreeNet` for Google Drive backup, Google sign-in for the leaderboards, and the optional Gemini or Groq key.
-- **Data and assets** are all free: the exercise database ([free-exercise-db](https://github.com/yuhonas/free-exercise-db), Unlicense) and its images, USDA FoodData Central (public domain), the Compendium of Physical Activities MET values, Inter (SIL OFL) and Lucide icons (ISC).
-
-### Health Connect and Apple Health
-
-- `plugins/withWatches.js` adds the Health Connect permissions and a small activity that opens the privacy policy when Health Connect asks why the app wants access. Google Play requires the permissions to be declared in Play Console before release; the justification for each is in [store/declarations.md](../store/declarations.md).
-- Health Connect is built into Android 14 and newer. On older phones the app sends users to the Health Connect app on Google Play.
-- The HealthKit config plugin adds the HealthKit entitlement and the usage strings in `app.json`. Background delivery is off; the app syncs when it opens.
-- To try sync on an emulator without a watch, install Google's Health Connect Toolbox and write test records (sleep with stages, HRV, resting heart rate, exercise sessions) under different apps.
-
-### Home screen widgets (Android)
-
-`react-native-android-widget` draws widgets from JavaScript, so they show the same data as the app without a separate native codebase.
-
-- **Declared in `app.json`** through the library's config plugin: `Calories`, `Readiness` and `QuickLog`, each with a preview image in `app/assets/widgets`. `app/index.ts` is the app's entry point so `registerWidgets()` runs even when the widget wakes the app in the background.
-- **Code lives in `src/widgets`:** `data.ts` reads from the database (`readBody()` is `useBody()` without React), `Widgets.tsx` draws them with the library's views, `render.tsx` picks light or dark colours from the app's theme, and `refresh.android.ts` redraws them shortly after anything they show changes. iOS and the web get empty stand-ins (`register.ts`, `refresh.ts`, `WidgetGallery.tsx`).
-- **Quick log** mirrors the user's own choices from You → Layout. Actions open a `metakai://` link; the water action is handled in the background by the task handler.
-- **Icons** are lucide paths in `src/widgets/icons.ts`, because widgets draw SVG rather than React components.
-- **Adding to the home screen:** You → Widgets shows a live preview of each and asks the launcher to pin it.
-
-### Web app
-
-The same code builds a web app for iPhone (before the App Store release) and computers, served by GitHub Pages at <https://tfthushaar.github.io/metakai/app/>.
+Requirements: Node.js 22+, and for Android builds Android Studio and JDK 17.
 
 ```bash
-bash scripts/build-web.sh   # exports to docs/app and writes the service worker; commit and push to publish
+# Member app
+cd app && npm install
+npx expo start --web          # or: npx expo run:android
+npm test && npm run typecheck
+
+# Dashboard
+cd coach && npm install
+npm run dev
+npm test && npm run typecheck
 ```
 
-- **Database:** browsers run SQLite through [sql.js](https://sql.js.org) (`app/public/sqljs`), loaded with a script tag so the bundler never sees it. The database lives in memory and is saved to IndexedDB after each write (`src/core/db/engine.web.ts`). Expo's own web SQLite needs cross-origin isolation headers that Safari and GitHub Pages don't support.
-- **Platform files:** `*.web.ts` files replace their native twins on the web: the database engine, the key-value store, secure storage (localStorage) and Google sign-in.
-- **Google sign-in** uses OAuth's browser redirect flow (`src/core/google.web.ts`), which needs `https://tfthushaar.github.io/metakai/app/` as an authorised redirect URI on the web OAuth client. The leaderboard server swaps the Google ID token for a Metakai session at `POST /v1/auth/google`.
-- **Rulers:** react-native-web never reports drags from a scroll view and ignores snapping, so `RulerPicker.web.tsx` moves the strip itself from pointer events (mouse, touch and pen) with momentum, snapping, sideways trackpad scroll, the keyboard and slider semantics for screen readers. The maths is in `src/lib/ruler.ts`. The native ruler is untouched.
-- **Phone-only features** (GPS, watches, progress photos) are marked `phoneOnly` in the feature registry and hidden on the web, along with anything that depends on them.
-- **Offline and routing:** `scripts/web-sw.mjs` writes a service worker that caches the build. `docs/404.html` is a copy of the app, so reloading on any screen works on GitHub Pages.
-- **Sub-path:** `experiments.baseUrl` is `/metakai/app`; files in `app/public` aren't rewritten, so their paths include it.
+Both apps read public values from their committed `.env` (`app/.env`: `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_KEY`, `EXPO_PUBLIC_MEMBER_APP_URL`; `coach/.env`: the `VITE_` equivalents). The key is Supabase's anon key, which only opens what row level security allows. Never put the service role key or the Groq key in either app.
 
-### iOS builds
-
-iOS builds run on EAS Build, so no Mac is needed:
+## Backend
 
 ```bash
-cd app
-npx eas-cli build --platform ios --profile production
+npx supabase login
+npx supabase link --project-ref ifveqsscwlvixyybpgbm
+npx supabase db push --remote -p <database password>
+npx supabase functions deploy --use-api
+npx supabase secrets set GROQ_API_KEY=<key>     # AI; stays on the server
+npx supabase config push                         # auth settings from supabase/config.jsonc
 ```
 
-Publishing steps, store text and policy answers for Google Play and the App Store are in [store/](../store/README.md).
+Migrations are append-only. Supabase gives `anon` and `authenticated` execute rights on new functions by default; each migration revokes them and grants only what the apps call (internal helpers such as `forget_coaching` and `ai_take` stay unreachable). New tables need explicit grants and policies.
 
-### Google sign-in
-
-Needed for Drive backup, and for leaderboards on Android.
-
-1. In Google Cloud, enable the Google Drive API.
-2. Configure the OAuth consent screen with the `drive.appdata` scope.
-3. Create a web OAuth client and set `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` in `app/.env`.
-4. Create an Android OAuth client with package `com.tfthushaar.metakai` and your signing certificate's SHA-1.
-5. For iOS, create an iOS OAuth client and set `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` in `app/.env`.
-6. For the free-software Android build, which signs in through the browser, an iOS-type client works too; see [Free-software build](#free-software-build-and-f-droid).
-
-### Leaderboard server
+`supabase/tests/isolation.mjs` checks the live project end to end: two gyms, a member in each, and every read that must or must not cross between them, plus sharing, leaving and deleting. It creates its own test gyms and removes them.
 
 ```bash
-cd cloud
-npm install
-npx wrangler login
-npx wrangler d1 create metakai-ranks     # put the database_id in wrangler.toml
-npm run migrate
-npx wrangler secret put ID_PEPPER        # any long random string
-npx wrangler secret put SESSION_SECRET   # another long random string
-npm run deploy
+SUPABASE_URL=https://ifveqsscwlvixyybpgbm.supabase.co SUPABASE_ANON_KEY=<anon key> node supabase/tests/isolation.mjs
 ```
 
-Then set `EXPO_PUBLIC_RANKS_API` in `app/.env` to the Worker URL. `GOOGLE_CLIENT_ID` in `wrangler.toml` lists the OAuth clients the app asks Google ID tokens for: the web client that `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` in `app/.env` holds, then, after a comma, the client of the free-software Android build.
+## Building and deploying
 
-On iOS the leaderboards use Sign in with Apple. To revoke Apple sign-in when a profile is deleted, also set `APPLE_TEAM_ID`, `APPLE_KEY_ID` and `APPLE_PRIVATE_KEY` (a Sign in with Apple key).
+- **Web:** `bash scripts/build-web.sh` builds the member app into `app/dist` with a service worker for offline use. Vercel runs the same build from `app/vercel.json`, and `npm run build` in `coach/`.
+- **Android:** `bash scripts/release-android.sh` builds a signed bundle and APK into `dist/` using the keystore described in that script. The package is `com.tfthushaar.metakaitrain`, separate from the original Metakai app. Tagged pushes (`v*`) also build an APK in GitHub Actions when the signing secrets are set.
+- **iOS:** EAS Build (`npx eas-cli build --platform ios`). Apple Health needs an Apple Developer account.
 
-To test locally, create `cloud/.dev.vars` with `ID_PEPPER` and `DEV_AUTH=1`, run `npm run dev`, and point `app/.env.local` at it with `EXPO_PUBLIC_RANKS_DEV_TOKEN=dev:you`.
+The app's identity (name, link scheme, package ID) lives in `app/src/core/appInfo.ts`, checked against `app.json` by a test.
 
-## Project structure
+## Testing
 
-```
-app/
-  src/app/        Screens and navigation (Expo Router)
-  src/core/       Database, settings, layouts, theme, backup, Drive, app lock
-  src/lib/        Pure, unit-tested calculations
-  src/modules/    Feature modules: food, workouts, cardio, gps, ranks, achievements, recovery, health, body, habits, wearables
-  src/ui/         Design system components
-  plugins/        Expo config plugins (release signing, Health Connect)
-  foss-modules/   Native modules of the free-software build: notifications, GPS and the barcode scanner
-docs/             Website (privacy policy, terms, data deletion), the built web app (docs/app), product plan and this guide
-cloud/            Leaderboard API (Cloudflare Workers + D1)
-store/            Store listing, policy answers and graphics for Google Play and the App Store
-fastlane/         The F-Droid listing: text, screenshots and a changelog per release
-fdroid/           The F-Droid build recipe, kept here and submitted to F-Droid's fdroiddata
-scripts/          Android release and web builds, the free-software build and its checks, icon, store graphic and exercise data generators
-.github/          CI and release workflows
-```
+- `app`: Jest. Pure logic in `src/lib`, database code on a real SQLite (`src/testing/sqliteDb.ts`), the sync engine (`src/modules/gym/__tests__`), and guards for web pitfalls: dialogs must come from `ui/Alert` (react-native-web's `Alert` does nothing), back navigation from `ui/nav`, and platform files must share their twin's extension.
+- `coach`: Vitest. Attention flags, exercise matching, chart scales, and the feature list against the app's registry.
+- Browser checks: the member and coach apps have been driven end to end against the live backend (joining from a gym link, logging, sync, coaching, feed, leaderboards, AI, dialogs, sliders by mouse and touch, phone and desktop layouts).
 
-## Tech stack
+## Legal (India)
 
-| Area | Technology |
-|---|---|
-| App | React Native, Expo, Expo Router, TypeScript |
-| UI | Reanimated, Gesture Handler, react-native-svg, Lucide icons, Inter |
-| State and storage | Zustand, expo-sqlite (SQLite and key-value), expo-secure-store |
-| Device | expo-location with task manager, expo-camera, expo-notifications, expo-local-authentication, react-native-view-shot, Health Connect, HealthKit, Bluetooth LE; in the free build, its own notification, location and scanner modules (AlarmManager, LocationManager, CameraX and ZXing) |
-| Cloud (optional) | Google Sign-In and Drive REST API, Gemini and Groq APIs, Cloudflare Workers + D1 |
-| Quality | Jest, TypeScript strict mode, GitHub Actions |
+`app/public/legal/` has the privacy policy, terms (including data processing terms for gyms) and grievance redressal, written for the Digital Personal Data Protection Act 2023 and DPDP Rules 2025, the IT Act 2000 with the SPDI Rules 2011, and the IT (Intermediary Guidelines) Rules 2021. Fill in the bracketed company details and have a lawyer review them before launch. What the product does to support them:
+
+- Notice and consent at joining (not pre-ticked), with a parent or guardian for under-18s; consents are stored with their version.
+- Members choose what coaches see, can download their data, leave a gym (which deletes that gym's coaching data) and delete their account (which deletes their data).
+- Gyms set a contact for privacy questions, shown to their members.
+- Data is stored in India (Supabase, Mumbai); gyms are isolated by row level security.
+
+## Operating notes
+
+- Supabase's free plan pauses a project after a week without traffic and has no point-in-time backups. Move to a paid plan before real gyms rely on it.
+- AI runs on one Groq key with daily limits per person and per gym (`supabase/functions/ai/index.ts`). Raise them with a paid Groq plan.
+- Members can't receive password reset emails (phone sign-ins have no mailbox); staff reset passwords from the dashboard.
+- There are no push notifications yet: new messages, replies and posts show as badges when the app is opened.

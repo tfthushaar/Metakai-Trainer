@@ -4,9 +4,10 @@ import { authenticate, biometricsAvailable } from '../../core/AppLock';
 import { useSettings } from '../../core/store/settings';
 import { ListGroup, ListRow } from '../../ui/List';
 import { Screen } from '../../ui/Screen';
-import { Text } from '../../ui/Text';
 import { toast } from '../../ui/Toast';
 import { Toggle } from '../../ui/Toggle';
+import { openLegal } from '../../modules/gym/legal';
+import { useRouter } from 'expo-router';
 
 export default function Privacy() {
   const appLock = useSettings((s) => s.appLock);
@@ -23,26 +24,26 @@ export default function Privacy() {
     else toast('Authentication cancelled');
   };
 
+  const router = useRouter();
   return (
     <Screen title="Privacy" back>
       <ListGroup
         footer={
           available === false
             ? 'Set up a fingerprint, face unlock or screen lock on this phone to use app lock.'
-            : 'Asks for your fingerprint or face when Metakai opens, and after 30 seconds in the background.'
+            : 'Asks for your fingerprint or face when the app opens, and after 30 seconds in the background.'
         }
       >
         <ListRow title="App lock" icon="user" accessory={<Toggle value={appLock} onChange={toggle} disabled={!available} />} />
       </ListGroup>
 
-      <ListGroup header="Your data">
-        <ListRow title="Stored on this phone" subtitle="Food, weight, workouts, photos and measurements are saved locally first." />
-        <ListRow title="Photos stay private" subtitle="Progress photos are kept inside the app, not in your gallery. They only leave the phone if you turn on Google Drive backup." />
-        <ListRow title="AI requests" subtitle="Only the meal text you ask AI to analyze is sent to Google or Groq with your own key, never your profile or weight." />
+      <ListGroup header="Your data" footer="Account data is stored in India (Mumbai). Your coaches see only the categories you share; change that, download your data or delete your account in Gym account.">
+        <ListRow title="Saved on this device first" subtitle="Everything you log works offline and is saved here before anything else." />
+        <ListRow title="Your gym account" subtitle="Signed in to your gym, your logs are also kept in your account so they follow you to any device." onPress={() => router.push('/settings/account')} />
+        <ListRow title="Photos stay on this device" subtitle="Progress photos are kept inside the app. They are never uploaded or shared with your coach." />
+        <ListRow title="AI requests" subtitle="Only the meal text or photo you ask AI to read is sent, never your name, profile or weight." />
+        <ListRow title="Privacy policy" onPress={() => openLegal('privacy')} />
       </ListGroup>
-      <Text variant="caption" tone="tertiary" style={{ marginTop: 16, paddingHorizontal: 16 }}>
-        Google Drive backup uses a hidden app folder in your own Drive. Metakai has no servers that store your data.
-      </Text>
     </Screen>
   );
 }

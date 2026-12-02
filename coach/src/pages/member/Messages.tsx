@@ -30,7 +30,10 @@ export default function Messages({ m }: { m: MemberView }) {
     const t = setInterval(load, 20_000);
     return () => clearInterval(t);
   }, [load]);
-  useEffect(() => end.current?.scrollIntoView({ block: 'end' }), [rows?.length]);
+  // A block body: scrollIntoView returns a Promise in current browsers, and an effect must return only a cleanup.
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: 'end' });
+  }, [rows?.length]);
 
   const send = async (e?: FormEvent) => {
     e?.preventDefault();

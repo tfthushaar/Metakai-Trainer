@@ -445,7 +445,7 @@ export default function Train() {
       title="Train"
       tabBar
       accessory={
-        <PressableScale feedback="selection" onPress={() => router.push('/settings/gym')} style={[styles.gear, { backgroundColor: colors.fill }]}>
+        <PressableScale feedback="selection" onPress={() => router.push('/settings/gym')} style={[styles.gear, { backgroundColor: colors.fill }]} accessibilityLabel="Gym settings">
           <Icon name="settings" size={17} color={colors.text} />
         </PressableScale>
       }

@@ -306,10 +306,10 @@ export default function Today() {
               <Text variant="headline" tabular>{`${(water / 1000).toFixed(2)} L`}</Text>
               <Text variant="footnote" tone="secondary">{`of ${(waterGoal / 1000).toFixed(1)} L`}</Text>
             </View>
-            <PressableScale feedback="light" onPress={() => undoLastWater(today)} disabled={water <= 0} style={[styles.round, { backgroundColor: colors.fill }]}>
+            <PressableScale feedback="light" onPress={() => undoLastWater(today)} disabled={water <= 0} style={[styles.round, { backgroundColor: colors.fill }]} accessibilityLabel="Remove the last glass of water">
               <Icon name="minus" size={18} color={colors.text} />
             </PressableScale>
-            <PressableScale feedback="light" onPress={() => addWater(today, 250)} style={[styles.round, { backgroundColor: colors.accent }]}>
+            <PressableScale feedback="light" onPress={() => addWater(today, 250)} style={[styles.round, { backgroundColor: colors.accent }]} accessibilityLabel="Add a glass of water">
               <Icon name="plus" size={18} color={colors.onAccent} strokeWidth={2.6} />
             </PressableScale>
           </View>
