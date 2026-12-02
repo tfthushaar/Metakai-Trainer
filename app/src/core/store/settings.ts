@@ -110,7 +110,8 @@ export const useSettings = create<SettingsState>()(
   persist(
     (set, get) => ({
       appearance: 'dark',
-      accent: 'crimson',
+      // Metakai is monochrome; a gym's colours replace this while its theme is on.
+      accent: 'mono',
       customColors: DEFAULT_CUSTOM_COLORS,
       darkStyle: 'black',
       units: 'metric',

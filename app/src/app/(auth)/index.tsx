@@ -7,29 +7,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { pickAndRestoreBackup } from '../../core/backup';
 import { getActivePhase, getProfile } from '../../core/db/repo';
 import { useSettings } from '../../core/store/settings';
-import { useTheme } from '../../core/theme/ThemeProvider';
 import { SPACE } from '../../core/theme/typography';
 import { gymCloud } from '../../modules/gym/api';
 import { GymMark } from '../../modules/gym/components';
 import { useGym } from '../../modules/gym/store';
 import { Button } from '../../ui/Button';
 import { enterUp } from '../../ui/motion';
-import { Ring } from '../../ui/Ring';
 import { Text } from '../../ui/Text';
 import { toast } from '../../ui/Toast';
-
-function LogoRings() {
-  const { colors } = useTheme();
-  return (
-    <Animated.View entering={FadeIn.duration(600)} style={styles.logo}>
-      <Ring size={156} stroke={12} progress={0.78} color={colors.accent}>
-        <Ring size={116} stroke={12} progress={0.62} color={colors.text}>
-          <Ring size={76} stroke={12} progress={0.45} color={colors.textSecondary} />
-        </Ring>
-      </Ring>
-    </Animated.View>
-  );
-}
 
 /**
  * The first screen. Opened from a gym's link it is that gym's: its logo, name and welcome, and one
@@ -62,9 +47,11 @@ export default function Welcome() {
       <View style={styles.hero}>
         {pending ? (
           <>
-            <Animated.View entering={FadeIn.duration(500)} style={styles.logo}>
-              <GymMark name={pending.name} brand={pending.branding} size={112} />
-            </Animated.View>
+            {pending.branding.logo_url && (
+              <Animated.View entering={FadeIn.duration(500)} style={styles.logo}>
+                <GymMark name={pending.name} brand={pending.branding} size={112} />
+              </Animated.View>
+            )}
             <Animated.View entering={enterUp(2)} style={{ alignItems: 'center' }}>
               <Text variant="largeTitle" align="center">
                 {pending.name}
@@ -83,8 +70,7 @@ export default function Welcome() {
           </>
         ) : (
           <>
-            <LogoRings />
-            <Animated.View entering={enterUp(2)} style={{ alignItems: 'center' }}>
+            <Animated.View entering={enterUp(1)} style={{ alignItems: 'center' }}>
               <Text variant="display" align="center">
                 metakai
               </Text>

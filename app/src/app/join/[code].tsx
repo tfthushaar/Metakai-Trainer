@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useSettings } from '../../core/store/settings';
 import { useTheme } from '../../core/theme/ThemeProvider';
@@ -12,6 +12,7 @@ import { Alert } from '../../ui/Alert';
 import { Button } from '../../ui/Button';
 import { Text } from '../../ui/Text';
 import { toast } from '../../ui/Toast';
+import { Loader } from '../../ui/Loader';
 
 /**
  * A gym's link: /join/<code>. It opens the welcome screen in the gym's colours, ready to join. Someone
@@ -108,7 +109,7 @@ export default function GymLink() {
           <Button title="Not now" variant="plain" full={false} onPress={() => router.replace('/')} />
         </>
       ) : (
-        <ActivityIndicator color={colors.accent} />
+        <Loader color={colors.text} size={72} />
       )}
     </View>
   );

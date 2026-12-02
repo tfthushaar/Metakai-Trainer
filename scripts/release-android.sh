@@ -35,6 +35,9 @@ echo "Built dist/metakai-train-$VERSION.aab and dist/metakai-train-$VERSION.apk"
 
 # Metakai Coach: the dashboard's web build inside its Capacitor shell (coach/android).
 cd "$ROOT/coach"
+# Capacitor 9 compiles with Java 21. Use one from ~/.jdks (where Android Studio keeps JDKs) if present.
+J21="$(ls -d "$HOME"/.jdks/jdk-21* 2>/dev/null | head -1 || true)"
+if [ -n "$J21" ]; then export JAVA_HOME="$J21"; fi
 COACH_VERSION="$(node -p "require('./package.json').version")"
 npm run build
 npx cap sync android

@@ -14,7 +14,8 @@ export function PhonePreview({ name, branding }: { name: string; branding: Brand
   const dark = branding.appearance !== 'light';
   const bg = branding.background ?? (dark ? '#000000' : '#ffffff');
   const fg = onColor(bg) === '#ffffff' ? '#f2f2f5' : '#111114';
-  const accent = branding.primary ?? '#E5262A';
+  // Without a chosen colour the app stays black and white, like Metakai itself.
+  const accent = branding.primary ?? (dark ? '#F2F2F5' : '#111114');
   return (
     <div className="phone" style={{ background: bg, color: fg }} aria-label="Preview of the member app">
       <GymLogo name={name || 'Your gym'} branding={branding} size={84} />
@@ -29,16 +30,20 @@ export function PhonePreview({ name, branding }: { name: string; branding: Brand
   );
 }
 
-export function ColorChoice({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+/** A gym's colour, or none: without one, its app stays black and white. */
+export function ColorChoice({ label, value, onChange }: { label: string; value: string | undefined; onChange: (v: string | undefined) => void }) {
   return (
     <Field label={label}>
       <div className="row wrap">
+        <button type="button" className="chip" aria-pressed={!value} onClick={() => onChange(undefined)}>
+          Black and white
+        </button>
         <div className="swatches" role="group" aria-label={label}>
           {PALETTE.map((c) => (
-            <button key={c} type="button" className="swatch" style={{ background: c }} aria-label={c} aria-pressed={value.toUpperCase() === c} onClick={() => onChange(c)} />
+            <button key={c} type="button" className="swatch" style={{ background: c }} aria-label={c} aria-pressed={value?.toUpperCase() === c} onClick={() => onChange(c)} />
           ))}
         </div>
-        <input type="color" value={value} onChange={(e) => onChange(e.target.value.toUpperCase())} aria-label={`${label}: any colour`} style={{ width: 44, height: 36, border: 'none', background: 'none', cursor: 'pointer' }} />
+        <input type="color" value={value ?? '#888888'} onChange={(e) => onChange(e.target.value.toUpperCase())} aria-label={`${label}: any colour`} style={{ width: 44, height: 36, border: 'none', background: 'none', cursor: 'pointer' }} />
       </div>
     </Field>
   );
@@ -106,7 +111,7 @@ function Register({ onBack }: { onBack: () => void }) {
   const [city, setCity] = useState('');
   const [code, setCode] = useState('');
   const [contact, setContact] = useState('');
-  const [branding, setBranding] = useState<Branding>({ primary: '#E5262A', secondary: '#0A84FF', appearance: 'dark', welcome: '' });
+  const [branding, setBranding] = useState<Branding>({ appearance: 'dark', welcome: '' });
   const [modules, setModules] = useState<string[]>(DEFAULT_MODULES);
   const [owner, setOwner] = useState('');
   const [username, setUsername] = useState('');
@@ -187,8 +192,8 @@ function Register({ onBack }: { onBack: () => void }) {
                 <h1 style={{ margin: 0, fontSize: '1.8rem' }}>How it looks</h1>
                 <p className="muted small">Members see your gym’s colours and name in the app. You can add your logo after you sign in.</p>
               </div>
-              <ColorChoice label="Main colour" value={branding.primary ?? '#E5262A'} onChange={(v) => setBranding({ ...branding, primary: v })} />
-              <ColorChoice label="Second colour" value={branding.secondary ?? '#0A84FF'} onChange={(v) => setBranding({ ...branding, secondary: v })} />
+              <ColorChoice label="Main colour" value={branding.primary} onChange={(v) => setBranding({ ...branding, primary: v })} />
+              <ColorChoice label="Second colour" value={branding.secondary} onChange={(v) => setBranding({ ...branding, secondary: v })} />
               <Field label="Background">
                 <div className="chips">
                   {(['dark', 'light', 'system'] as const).map((a) => (

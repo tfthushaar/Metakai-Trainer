@@ -149,11 +149,14 @@ export function buildTheme(dark: boolean, accentId: AccentId, darkStyle: DarkSty
   const base = isCustom && custom.background ? fromBackground(custom.background) : dark ? DARK[darkStyle] : LIGHT;
   const accent = isCustom ? custom.primary : dark ? ACCENTS[accentId].dark : ACCENTS[accentId].light;
   const onAccent = isCustom ? textOn(accent) : accentId === 'mono' ? (dark ? '#000000' : '#FFFFFF') : '#FFFFFF';
+  // Mono is Metakai's own look: no colour at all. States read from their words and icons.
+  const mono = accentId === 'mono' ? { success: base.textSecondary, warning: base.textSecondary, danger: base.text } : null;
   return {
     dark,
     accentId,
     colors: {
       ...base,
+      ...mono,
       accent,
       accentSoft: withAlpha(accent, dark ? 0.2 : 0.12),
       accent2: isCustom ? custom.secondary : base.text,

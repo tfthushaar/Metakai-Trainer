@@ -81,7 +81,7 @@ function Shell() {
     <div className="shell">
       <nav className="side" aria-label="Main">
         <div className="brand">
-          {gym ? <GymLogo name={gym.name} branding={gym.branding} size={38} /> : <Building2 size={28} />}
+          {gym && <GymLogo name={gym.name} branding={gym.branding} size={38} />}
           <div className="grow">
             <div className="brand-name">{gym?.name ?? 'Metakai'}</div>
             <div className="tiny faint">Metakai Coach</div>

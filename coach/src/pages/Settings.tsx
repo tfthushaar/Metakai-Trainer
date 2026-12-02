@@ -1,13 +1,14 @@
-import { Check, LogOut, Upload } from 'lucide-react';
-import { useState, type ChangeEvent } from 'react';
+import { Check, LogOut } from 'lucide-react';
+import { useState } from 'react';
 
 import { useApp } from '../lib/app';
-import { deleteGym, deleteMyAccount, setJoinCode, updateGym, updateMyName, uploadLogo } from '../lib/data';
+import { deleteGym, deleteMyAccount, setJoinCode, updateGym, updateMyName } from '../lib/data';
 import { DEFAULT_RULES, type Rules } from '../lib/flags';
 import { MODULES, REQUIRES } from '../lib/modules';
 import { COLUMNS, setPrefs, usePrefs, type Theme } from '../lib/prefs';
 import { joinLink, MEMBER_APP_URL, supabase } from '../lib/supabase';
 import type { Branding } from '../lib/types';
+import { LogoPicker } from '../ui/logo';
 import { ShareLink } from '../ui/share';
 import { Button, Card, Chips, Field, Input, PageHead, TextArea, confirmAction, useAction } from '../ui/ui';
 import { ColorChoice, PhonePreview } from './Auth';
@@ -33,12 +34,6 @@ function GymSettings() {
   const { busy, run } = useAction();
   const g = gym!;
 
-  const onLogo = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size > 1_000_000) return run('logo', async () => Promise.reject(new Error('Use an image under 1 MB.')));
-    run('logo', async () => setBranding({ ...branding, logo_url: await uploadLogo(g.id, file) }), 'Logo uploaded. Save to use it.');
-  };
   const toggle = (id: string, on: boolean) => {
     if (on) setModules((m) => [...new Set([...m, id, ...(REQUIRES[id] ?? [])])]);
     else setModules((m) => m.filter((x) => x !== id && !(REQUIRES[x] ?? []).includes(id)));
@@ -81,13 +76,9 @@ function GymSettings() {
       <Card title="How the app looks for members">
         <div className="split">
           <div className="stack">
-            <Field label="Logo" hint="Square, under 1 MB. PNG, JPG, WebP or SVG.">
+            <Field label="Logo" hint="PNG, JPG, WebP or SVG. A plain or busy background is removed for you.">
               <div className="row wrap">
-                <label className="btn secondary sm" style={{ cursor: 'pointer' }}>
-                  <Upload size={16} />
-                  {busy === 'logo' ? 'Uploading…' : 'Upload logo'}
-                  <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={onLogo} className="sr-only" />
-                </label>
+                <LogoPicker gymId={g.id} onUploaded={(url) => setBranding({ ...branding, logo_url: url })} />
                 {branding.logo_url && (
                   <Button size="sm" variant="ghost" onClick={() => setBranding({ ...branding, logo_url: undefined })}>
                     Remove logo
@@ -95,8 +86,8 @@ function GymSettings() {
                 )}
               </div>
             </Field>
-            <ColorChoice label="Main colour" value={branding.primary ?? '#E5262A'} onChange={(v) => setBranding({ ...branding, primary: v })} />
-            <ColorChoice label="Second colour" value={branding.secondary ?? '#0A84FF'} onChange={(v) => setBranding({ ...branding, secondary: v })} />
+            <ColorChoice label="Main colour" value={branding.primary} onChange={(v) => setBranding({ ...branding, primary: v })} />
+            <ColorChoice label="Second colour" value={branding.secondary} onChange={(v) => setBranding({ ...branding, secondary: v })} />
             <Field label="Background">
               <div className="chips">
                 {(['dark', 'light', 'system'] as const).map((a) => (
@@ -148,7 +139,7 @@ function GymSettings() {
         </p>
         <div className="row wrap">
           <Input value={confirmName} onChange={(e) => setConfirmName(e.target.value)} placeholder={`Type ${g.name} to confirm`} style={{ flex: '1 1 240px' }} aria-label="Type the gym name to confirm" />
-          <Button variant="danger" loading={busy === 'delgym'} disabled={confirmName.trim().toLowerCase() !== g.name.toLowerCase()} onClick={async () => (await confirmAction(`Delete ${g.name}?`, 'This is permanent.', 'Delete gym')) && (await run('delgym', () => deleteGym(confirmName))) && supabase.auth.signOut()}>
+          <Button variant="danger" loading={busy === 'delgym'} disabled={confirmName.trim().toLowerCase() !== g.name.toLowerCase()} onClick={async () => (await confirmAction(`Delete ${g.name}?`, 'This is permanent.', 'Delete gym')) && (await run('delgym', () => deleteGym(confirmName))) && supabase.auth.signOut({ scope: 'local' })}>
             Delete gym
           </Button>
         </div>
@@ -262,7 +253,7 @@ export default function Settings() {
                   Sign out
                 </Button>
                 {me.role === 'trainer' && (
-                  <Button variant="danger" loading={busy === 'del'} onClick={async () => (await confirmAction('Delete your account?', 'Your trainer account is deleted. Your members stay in the gym.', 'Delete')) && (await run('del', deleteMyAccount)) && supabase.auth.signOut()}>
+                  <Button variant="danger" loading={busy === 'del'} onClick={async () => (await confirmAction('Delete your account?', 'Your trainer account is deleted. Your members stay in the gym.', 'Delete')) && (await run('del', deleteMyAccount)) && supabase.auth.signOut({ scope: 'local' })}>
                     Delete my account
                   </Button>
                 )}

@@ -1,58 +1,56 @@
-"""Generates Metakai app icons: three concentric activity rings on black."""
+"""
+Text-only icons for Metakai Train and Metakai Coach: the word "metakai" in Inter, white on black. The
+product has no logo of its own (gyms upload theirs), but phones and browsers need an icon file, so it
+is just the name. Run from the repository root:
+
+    python scripts/make_icons.py
+"""
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
-ASSETS = Path(__file__).resolve().parent.parent / "app" / "assets"
-SS = 4  # supersampling for smooth arcs
+ROOT = Path(__file__).resolve().parent.parent
+ASSETS = ROOT / "app" / "assets"
+PUBLIC = ROOT / "app" / "public" / "icons"
+COACH = ROOT / "coach" / "public"
+FONT = ROOT / "app" / "node_modules" / "@expo-google-fonts" / "inter" / "700Bold" / "Inter_700Bold.ttf"
 
-RED = (255, 69, 58, 255)
+BLACK = (0, 0, 0, 255)
 WHITE = (255, 255, 255, 255)
-GREY = (120, 120, 128, 255)
-TRACK = (38, 38, 42, 255)
+CLEAR = (0, 0, 0, 0)
 
 
-def rings(size: int, scale: float, colors, track=True, bg=None) -> Image.Image:
-    s = size * SS
-    img = Image.new("RGBA", (s, s), bg or (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    c = s / 2
-    outer = s * 0.36 * scale
-    stroke = outer * 0.2
-    gap = stroke * 1.25
-    sweeps = [300, 250, 200]
-    for i, (color, sweep) in enumerate(zip(colors, sweeps)):
-        r = outer - i * gap
-        box = [c - r, c - r, c + r, c + r]
-        if track:
-            d.arc(box, 0, 360, fill=TRACK, width=int(stroke))
-        start = -90
-        end = start + sweep
-        d.arc(box, start, end, fill=color, width=int(stroke))
-        # round caps
-        import math
-        for ang in (start, end):
-            a = math.radians(ang)
-            mid = r - stroke / 2
-            x, y = c + mid * math.cos(a), c + mid * math.sin(a)
-            d.ellipse([x - stroke / 2, y - stroke / 2, x + stroke / 2, y + stroke / 2], fill=color)
-    return img.resize((size, size), Image.LANCZOS)
+def text_image(size: int, text: str, scale: float, bg=BLACK, fg=WHITE, width: float = 0.86) -> Image.Image:
+    """`text` centred on a square, its cap height `scale` of the square, no wider than `width` of it."""
+    img = Image.new("RGBA", (size, size), bg)
+    draw = ImageDraw.Draw(img)
+    font_size = int(size * scale / 0.727)  # Inter's cap height is about 0.727 of its size
+    font = ImageFont.truetype(str(FONT), font_size)
+    left, top, right, bottom = draw.textbbox((0, 0), text, font=font)
+    w, h = right - left, bottom - top
+    while w > size * width and font_size > 8:  # long words shrink to fit
+        font_size = int(font_size * 0.94)
+        font = ImageFont.truetype(str(FONT), font_size)
+        left, top, right, bottom = draw.textbbox((0, 0), text, font=font)
+        w, h = right - left, bottom - top
+    draw.text(((size - w) / 2 - left, (size - h) / 2 - top), text, font=font, fill=fg)
+    return img
 
 
 def main():
-    black = (0, 0, 0, 255)
-    rings(1024, 1.0, [RED, WHITE, GREY], bg=black).save(ASSETS / "icon.png")
-    rings(1024, 0.72, [RED, WHITE, GREY]).save(ASSETS / "android-icon-foreground.png")
-    Image.new("RGBA", (1024, 1024), black).save(ASSETS / "android-icon-background.png")
-    rings(1024, 0.72, [WHITE, WHITE, WHITE], track=False).save(ASSETS / "android-icon-monochrome.png")
-    rings(512, 1.0, [RED, WHITE, GREY], track=True).save(ASSETS / "splash-icon.png")
-    rings(96, 1.0, [RED, WHITE, GREY], bg=black).save(ASSETS / "favicon.png")
-    notification_icon()
-
-
-def notification_icon():
-    """All-white glyph for Android status-bar notifications (GPS tracking)."""
-    rings(96, 1.15, [WHITE, WHITE, WHITE], track=False).save(ASSETS / "notification-icon.png")
+    word = "metakai"
+    text_image(1024, word, 0.2).save(ASSETS / "icon.png")
+    # Adaptive icons: the launcher shows only the middle 66%, so the word stays well inside it.
+    text_image(1024, word, 0.12, bg=CLEAR, width=0.56).save(ASSETS / "android-icon-foreground.png")
+    Image.new("RGBA", (1024, 1024), BLACK).save(ASSETS / "android-icon-background.png")
+    text_image(1024, word, 0.12, bg=CLEAR, width=0.56).save(ASSETS / "android-icon-monochrome.png")
+    text_image(1024, word, 0.13, bg=CLEAR).save(ASSETS / "splash-icon.png")
+    text_image(96, word, 0.2).save(ASSETS / "favicon.png")
+    text_image(96, word, 0.2, bg=CLEAR).save(ASSETS / "notification-icon.png")
+    for name, size in [("icon-192.png", 192), ("icon-512.png", 512), ("apple-touch-icon.png", 180)]:
+        text_image(size, word, 0.2).save(PUBLIC / name)
+    text_image(192, word, 0.2).save(COACH / "favicon.png")
+    print("Text-only icons written")
 
 
 if __name__ == "__main__":

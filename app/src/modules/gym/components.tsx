@@ -5,7 +5,6 @@ import { Image, StyleSheet, View } from 'react-native';
 import { useFeature } from '../../core/store/settings';
 import { useTheme } from '../../core/theme/ThemeProvider';
 import { RADIUS, SPACE } from '../../core/theme/typography';
-import { textOn } from '../../lib/color';
 import { Card } from '../../ui/Card';
 import { Icon, type IconName } from '../../ui/Icon';
 import { PressableScale } from '../../ui/PressableScale';
@@ -21,21 +20,11 @@ const initials = (name: string) =>
     .map((w) => w[0]!.toUpperCase())
     .join('') || 'G';
 
-/** The gym's logo, or its initials on its own colour. */
+/** The gym's own logo, when it has uploaded one. Without one the gym is known by its name alone. */
 export function GymMark({ name, brand, size = 56 }: { name: string; brand?: GymBrand; size?: number }) {
-  const { colors } = useTheme();
   const [broken, setBroken] = useState(false);
-  const bg = brand?.primary ?? colors.accent;
-  if (brand?.logo_url && !broken) {
-    return <Image source={{ uri: brand.logo_url }} onError={() => setBroken(true)} style={{ width: size, height: size, borderRadius: size * 0.24 }} resizeMode="cover" accessibilityLabel={`${name} logo`} />;
-  }
-  return (
-    <View style={[styles.mark, { width: size, height: size, borderRadius: size * 0.24, backgroundColor: bg }]}>
-      <Text weight="bold" color={textOn(bg)} style={{ fontSize: size * 0.38, lineHeight: size * 0.46 }}>
-        {initials(name)}
-      </Text>
-    </View>
-  );
+  if (!brand?.logo_url || broken) return null;
+  return <Image source={{ uri: brand.logo_url }} onError={() => setBroken(true)} style={{ width: size, height: size }} resizeMode="contain" accessibilityLabel={`${name} logo`} />;
 }
 
 export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
@@ -147,12 +136,7 @@ export function GymTodayCard({ index }: { index: number }) {
   return (
     <Card index={index} onPress={() => router.push('/gym')}>
       <View style={styles.row}>
-        <View>
-          <GymMark name={gym.name} brand={gym.branding} size={44} />
-          <View style={styles.badgeSpot}>
-            <Badge count={unread} />
-          </View>
-        </View>
+        <GymMark name={gym.name} brand={gym.branding} size={44} />
         <View style={{ flex: 1 }}>
           <Text variant="footnote" tone="secondary" numberOfLines={1}>
             {post ? `${gym.name} · ${KIND[post.kind].label}` : gym.name}
@@ -161,6 +145,7 @@ export function GymTodayCard({ index }: { index: number }) {
             {post ? post.title : 'News, events and the leaderboard'}
           </Text>
         </View>
+        <Badge count={unread} />
         <Icon name="chevronRight" size={18} color={colors.textTertiary} />
       </View>
     </Card>

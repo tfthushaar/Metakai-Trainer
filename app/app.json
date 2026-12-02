@@ -131,7 +131,7 @@
       [
         "expo-notifications",
         {
-          "color": "#FF453A"
+          "color": "#FFFFFF"
         }
       ],
       "./plugins/withReleaseSigning",

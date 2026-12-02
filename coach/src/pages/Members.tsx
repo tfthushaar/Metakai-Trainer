@@ -130,7 +130,7 @@ export default function Members() {
                         <a href={`#/members/${m.profile.id}`} className="row" style={{ color: 'inherit', textDecoration: 'none', gap: 10 }} onClick={(e) => e.stopPropagation()}>
                           <Avatar name={m.name} size={32} />
                           <span className="strong">{m.name}</span>
-                          {(m.unread > 0 || m.openCheckins > 0) && <span className="badge" style={{ background: 'var(--critical)', color: '#fff' }}>{m.unread + m.openCheckins}</span>}
+                          {(m.unread > 0 || m.openCheckins > 0) && <span className="count-pill">{m.unread + m.openCheckins}</span>}
                         </a>
                       </td>
                       {cols.map((c) => (

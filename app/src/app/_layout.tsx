@@ -20,6 +20,7 @@ import { useSettings } from '../core/store/settings';
 import { ThemeProvider, useTheme } from '../core/theme/ThemeProvider';
 import { ToastHost } from '../ui/Toast';
 import { AlertHost } from '../ui/Alert';
+import { Loader } from '../ui/Loader';
 import { useScreenSize } from '../ui/responsive';
 import { useGym } from '../modules/gym/store';
 import { appTitle, startGymSync } from '../modules/gym/sync';
@@ -202,7 +203,14 @@ export default function RootLayout() {
   }, [fontsLoaded, fontError]);
 
   if (dbError) throw new Error(dbError);
-  if ((!fontsLoaded && !fontError) || !dbReady) return null;
+  // While fonts and the database open: the barbell, on the splash screen's black.
+  if ((!fontsLoaded && !fontError) || !dbReady) {
+    return (
+      <View style={{ flex: 1, backgroundColor: '#000000', alignItems: 'center', justifyContent: 'center' }}>
+        <Loader color="#FFFFFF" />
+      </View>
+    );
+  }
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

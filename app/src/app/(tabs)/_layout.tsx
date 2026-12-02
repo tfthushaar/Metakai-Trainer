@@ -160,10 +160,10 @@ function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
       <>
         <View style={[styles.rail, { width: rail, paddingTop: insets.top + SPACE.lg, backgroundColor: colors.surface, borderRightColor: colors.separator }]}>
           <View style={[styles.railBrand, !railLabels && { justifyContent: 'center' }]}>
-            {gym ? <GymMark name={gym.name} brand={gym.branding} size={railLabels ? 36 : 40} /> : <Icon name="dumbbell" size={26} color={colors.accent} />}
-            {railLabels && (
-              <Text variant="headline" numberOfLines={2} style={{ flex: 1 }}>
-                {gym?.name ?? 'Metakai'}
+            {gym && <GymMark name={gym.name} brand={gym.branding} size={railLabels ? 36 : 44} />}
+            {(railLabels || !gym?.branding.logo_url) && (
+              <Text variant={railLabels ? 'headline' : 'caption'} weight="bold" numberOfLines={2} style={{ flex: 1 }} align={railLabels ? 'left' : 'center'}>
+                {gym?.name ?? 'metakai'}
               </Text>
             )}
           </View>

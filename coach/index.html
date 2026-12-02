@@ -14,11 +14,13 @@
         var t = (JSON.parse(localStorage.getItem('metakai.coach.prefs') || '{}').theme) || 'system';
         var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.documentElement.style.setProperty('--boot', dark ? '#f2f2f5' : '#111114');
+        document.documentElement.style.background = dark ? '#000' : '#f4f4f6';
       } catch (e) {}
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div style="min-height:100vh;display:grid;place-items:center"><svg viewBox="0 0 120 48" width="96" aria-label="Loading" role="img" style="color:var(--boot,#111)"><style>.l{animation:bl 1.8s ease-in-out infinite}.q{transform-box:fill-box;transform-origin:center;animation:bp 1.8s ease-in-out infinite;opacity:0}.q2{animation-delay:.12s}.q3{animation-delay:.24s}@keyframes bp{0%{opacity:0;transform:scaleY(.3)}18%,72%{opacity:1;transform:scaleY(1)}90%,100%{opacity:0;transform:scaleY(.3)}}@keyframes bl{0%,30%{transform:none}48%{transform:translateY(-6px)}66%,100%{transform:none}}@media (prefers-reduced-motion:reduce){.q{animation:none;opacity:1}.l{animation:none}}</style><g class="l" fill="currentColor"><rect x="6" y="23" width="108" height="2" rx="1"/><rect x="41" y="19" width="2" height="10" rx="1"/><rect x="77" y="19" width="2" height="10" rx="1"/><rect class="q" x="34" y="10" width="5" height="28" rx="1.5"/><rect class="q" x="81" y="10" width="5" height="28" rx="1.5"/><rect class="q q2" x="27.5" y="13" width="5" height="22" rx="1.5"/><rect class="q q2" x="87.5" y="13" width="5" height="22" rx="1.5"/><rect class="q q3" x="21.5" y="16" width="4" height="16" rx="1.5"/><rect class="q q3" x="94.5" y="16" width="4" height="16" rx="1.5"/></g></svg></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

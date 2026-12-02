@@ -1,7 +1,7 @@
 import { AlertTriangle, CircleAlert, CircleCheck, Info, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 
-import { initials, onColor } from '../lib/format';
+import { initials } from '../lib/format';
 import type { Severity } from '../lib/flags';
 import type { Branding } from '../lib/types';
 
@@ -76,7 +76,7 @@ export function Tabs<T extends string>({ value, tabs, onChange }: { value: T; ta
       {tabs.map((t) => (
         <button key={t.id} role="tab" aria-selected={value === t.id} onClick={() => onChange(t.id)}>
           {t.label}
-          {t.count ? <span className="badge" style={{ marginLeft: 6, background: 'var(--critical)', color: '#fff', padding: '0 7px' }}>{t.count}</span> : null}
+          {t.count ? <span className="count-pill" style={{ marginLeft: 6 }}>{t.count}</span> : null}
         </button>
       ))}
     </div>
@@ -107,11 +107,12 @@ export function Stat({ label, value, delta }: { label: string; value: ReactNode;
   );
 }
 
+/** States are told apart by their icon and words, in black and white. */
 const SEVERITY: Record<Severity | 'good' | 'info', { color: string; icon: LucideIcon }> = {
-  critical: { color: 'var(--critical)', icon: CircleAlert },
-  serious: { color: 'var(--serious)', icon: AlertTriangle },
-  warning: { color: 'var(--warning)', icon: AlertTriangle },
-  good: { color: 'var(--good)', icon: CircleCheck },
+  critical: { color: 'var(--text)', icon: CircleAlert },
+  serious: { color: 'var(--text)', icon: AlertTriangle },
+  warning: { color: 'var(--text-2)', icon: AlertTriangle },
+  good: { color: 'var(--text-2)', icon: CircleCheck },
   info: { color: 'var(--text-3)', icon: Info },
 };
 
@@ -134,21 +135,41 @@ export function Avatar({ name, size = 36 }: { name: string; size?: number }) {
   );
 }
 
+/** A gym's own logo, when it has uploaded one. Without one the gym is shown by its name alone. */
 export function GymLogo({ name, branding, size = 40 }: { name: string; branding?: Branding; size?: number }) {
   const [broken, setBroken] = useState(false);
-  const bg = branding?.primary ?? '#e5262a';
+  if (!branding?.logo_url || broken) return null;
   return (
-    <span className="logo" style={{ width: size, height: size, borderRadius: size * 0.26, background: bg, color: onColor(bg), fontSize: size * 0.38 }}>
-      {branding?.logo_url && !broken ? <img src={branding.logo_url} alt={`${name} logo`} onError={() => setBroken(true)} /> : initials(name)}
+    <span className="logo" style={{ width: size, height: size, borderRadius: size * 0.22 }}>
+      <img src={branding.logo_url} alt={`${name} logo`} onError={() => setBroken(true)} style={{ objectFit: 'contain' }} />
     </span>
   );
 }
 
 export const Spinner = () => <span className="spinner" role="status" aria-label="Loading" />;
 
+/** The loading picture: a barbell having its plates loaded, then lifted. */
+export function Barbell() {
+  return (
+    <svg className="barbell" viewBox="0 0 120 48" role="img" aria-label="Loading">
+      <g className="lift" fill="currentColor">
+        <rect x="6" y="23" width="108" height="2" rx="1" />
+        <rect x="41" y="19" width="2" height="10" rx="1" />
+        <rect x="77" y="19" width="2" height="10" rx="1" />
+        <rect className="plate p1" x="34" y="10" width="5" height="28" rx="1.5" />
+        <rect className="plate p1" x="81" y="10" width="5" height="28" rx="1.5" />
+        <rect className="plate p2" x="27.5" y="13" width="5" height="22" rx="1.5" />
+        <rect className="plate p2" x="87.5" y="13" width="5" height="22" rx="1.5" />
+        <rect className="plate p3" x="21.5" y="16" width="4" height="16" rx="1.5" />
+        <rect className="plate p3" x="94.5" y="16" width="4" height="16" rx="1.5" />
+      </g>
+    </svg>
+  );
+}
+
 export const Loading = () => (
-  <div className="center">
-    <Spinner />
+  <div className="center" role="status">
+    <Barbell />
   </div>
 );
 

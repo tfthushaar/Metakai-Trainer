@@ -1,6 +1,6 @@
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useTheme } from '../core/theme/ThemeProvider';
 import { RADIUS, SPACE } from '../core/theme/typography';
@@ -19,6 +19,7 @@ import { Text } from '../ui/Text';
 import { TextField } from '../ui/TextField';
 import { toast } from '../ui/Toast';
 import { Toggle } from '../ui/Toggle';
+import { Loader } from '../ui/Loader';
 
 type Tab = 'news' | 'board';
 type Period = 'week' | 'month';
@@ -161,7 +162,7 @@ function Board({ initial }: { initial: { metric: Metric; from: string; to: strin
       <Card padded={false}>
         {rows == null ? (
           <View style={styles.center}>
-            <ActivityIndicator color={colors.accent} />
+            <Loader color={colors.text} size={72} />
           </View>
         ) : rows.length === 0 ? (
           <Text variant="subhead" tone="secondary" style={{ padding: SPACE.lg }}>
@@ -262,7 +263,7 @@ export default function GymScreen() {
           <Board key={standings ? `${standings.metric}-${standings.from}` : 'weekly'} initial={standings} />
         ) : posts == null ? (
           <View style={styles.center}>
-            <ActivityIndicator color={colors.accent} />
+            <Loader color={colors.text} size={72} />
           </View>
         ) : posts.length === 0 ? (
           <Card>

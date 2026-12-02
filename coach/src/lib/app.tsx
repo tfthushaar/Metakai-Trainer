@@ -3,7 +3,6 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, u
 
 import { loadMe, loadMembers, loadStaff } from './data';
 import { flagsFor, urgency, type Flag } from './flags';
-import { onColor } from './format';
 import { usePrefs } from './prefs';
 import { supabase } from './supabase';
 import type { Gym, Member, Profile } from './types';
@@ -111,12 +110,9 @@ export function AppProvider({ session, children }: { session: Session; children:
     return () => clearInterval(t);
   }, [refresh]);
 
-  // The gym's colour is the dashboard's accent; the coach's own theme choice sets light or dark.
+  // The dashboard itself is black and white; the coach's own theme choice sets light or dark.
   useEffect(() => {
     const root = document.documentElement;
-    const accent = gym?.branding.primary ?? '#e5262a';
-    root.style.setProperty('--accent', accent);
-    root.style.setProperty('--on-accent', onColor(accent));
     const apply = () => {
       const dark = prefs.theme === 'dark' || (prefs.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
       root.dataset.theme = dark ? 'dark' : 'light';

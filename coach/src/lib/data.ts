@@ -135,10 +135,12 @@ export async function updateGym(id: string, patch: Partial<Pick<Gym, 'name' | 'c
 
 export const setJoinCode = (code: string, forTrainer = false) => must(supabase.rpc('set_join_code', { code, for_trainer: forTrainer })) as Promise<string>;
 
-export async function uploadLogo(gymId: string, file: File): Promise<string> {
-  const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : file.type === 'image/svg+xml' ? 'svg' : 'jpg';
-  const path = `${gymId}/logo-${Date.now()}.${ext}`;
-  const { error } = await supabase.storage.from('gym-assets').upload(path, file, { upsert: true, contentType: file.type, cacheControl: '31536000' });
+/** Uploads a gym's logo (a PNG after background removal, or an SVG as it is) and returns its public URL. */
+export async function uploadLogo(gymId: string, file: Blob): Promise<string> {
+  const svg = file.type === 'image/svg+xml';
+  const path = `${gymId}/logo-${Date.now()}.${svg ? 'svg' : 'png'}`;
+  // Every logo gets its own name, so nothing is overwritten.
+  const { error } = await supabase.storage.from('gym-assets').upload(path, file, { contentType: svg ? 'image/svg+xml' : 'image/png', cacheControl: '31536000' });
   if (error) throw new Error(error.message);
   return supabase.storage.from('gym-assets').getPublicUrl(path).data.publicUrl;
 }
