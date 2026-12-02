@@ -6,12 +6,15 @@ export type AiProvider = 'gemini' | 'groq';
 
 const storeKey = (p: AiProvider) => `metakai.${p}Key`;
 
-export const useAiKeys = create<Record<AiProvider, string | null>>(() => ({
+/** `gym`: the member's gym provides AI, so no key of their own is needed. */
+export const useAiKeys = create<Record<AiProvider, string | null> & { gym: boolean }>(() => ({
   gemini: SecureStore.getItem(storeKey('gemini')),
   groq: SecureStore.getItem(storeKey('groq')),
+  gym: false,
 }));
 
-export const hasAiKey = (keys = useAiKeys.getState()) => keys.gemini != null || keys.groq != null;
+/** AI is available: through the gym, or the person's own key. Every AI feature checks this. */
+export const hasAiKey = (keys = useAiKeys.getState()) => keys.gym || keys.gemini != null || keys.groq != null;
 
 export async function setAiKey(provider: AiProvider, key: string | null) {
   const value = key?.trim() || null;

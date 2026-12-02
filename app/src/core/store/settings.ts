@@ -150,7 +150,7 @@ export const useSettings = create<SettingsState>()(
     {
       name: 'metakai.settings',
       storage: createJSONStorage(() => kvStorage),
-      version: 12,
+      version: 13,
       // Drop features this platform can't run (the web build has no GPS, watches or photos).
       merge: (persisted, current) => {
         const merged = { ...current, ...(persisted as Partial<SettingsState>) };
@@ -192,6 +192,10 @@ export const useSettings = create<SettingsState>()(
         if (version < 12) {
           delete s.drive;
           delete s.leaderboard;
+        }
+        if (version < 13) {
+          const modules = (s.enabledModules as string[]) ?? [];
+          s.enabledModules = [...new Set([...modules, 'trainer', 'gym'])];
         }
         return s as never;
       },

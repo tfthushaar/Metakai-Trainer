@@ -26,6 +26,7 @@ import { PressableScale } from '../ui/PressableScale';
 import { Text } from '../ui/Text';
 import { toast } from '../ui/Toast';
 import { Alert } from '../ui/Alert';
+import { goBack } from '../ui/nav';
 
 const RATE_STEPS: Record<string, number[]> = {
   '-1': [0.25, 0.5, 0.75, 1.0, 1.25],
@@ -139,7 +140,7 @@ export default function Goal() {
       toast(`${def.title} started`);
     }
     haptic.success();
-    router.back();
+    goBack(router);
   };
 
   const toDisplay = (kg: number) => Math.round((units === 'metric' ? kg : kgToLb(kg)) * 10) / 10;

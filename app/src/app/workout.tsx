@@ -48,6 +48,7 @@ import { PressableScale } from '../ui/PressableScale';
 import { Text } from '../ui/Text';
 import { toast } from '../ui/Toast';
 import { Alert } from '../ui/Alert';
+import { goBack } from '../ui/nav';
 
 const TABLES = ['workouts', 'workout_exercises', 'workout_sets'] as const;
 const KIND_ORDER: SetKind[] = ['working', 'warmup', 'drop', 'failure'];
@@ -352,7 +353,7 @@ export default function WorkoutScreen() {
   useEffect(() => {
     if (!active && !leaving.current) {
       leaving.current = true;
-      router.back();
+      goBack(router);
     }
   }, [active, router]);
 
@@ -386,7 +387,7 @@ export default function WorkoutScreen() {
       } else {
         endHeartRateSession(id);
         toast('Nothing logged, so the workout was discarded');
-        router.back();
+        goBack(router);
       }
     };
     if (doneSets === 0) {
@@ -414,7 +415,7 @@ export default function WorkoutScreen() {
           leaving.current = true;
           skipRest();
           discardWorkout(workout.id);
-          router.back();
+          goBack(router);
         },
       },
     ]);
@@ -424,7 +425,7 @@ export default function WorkoutScreen() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.background }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       {keepAwake && <KeepAwake />}
       <View style={[styles.header, { paddingTop: insets.top + SPACE.sm, borderBottomColor: colors.separator }]}>
-        <PressableScale onPress={() => router.back()} hitSlop={10} style={[styles.round, { backgroundColor: colors.fill }]}>
+        <PressableScale onPress={() => goBack(router)} hitSlop={10} style={[styles.round, { backgroundColor: colors.fill }]}>
           <Icon name="arrowDown" size={18} color={colors.text} />
         </PressableScale>
         <View style={{ flex: 1, alignItems: 'center' }}>

@@ -13,6 +13,7 @@ import { haptic } from '../ui/haptics';
 import { Icon } from '../ui/Icon';
 import { PressableScale } from '../ui/PressableScale';
 import { Text } from '../ui/Text';
+import { goBack } from '../ui/nav';
 
 const FRAME = 260;
 
@@ -48,7 +49,7 @@ export default function Scan() {
         return;
       }
       onFood?.(food);
-      router.back();
+      goBack(router);
     } catch (e) {
       setStatus('error');
       setMessage(e instanceof Error ? e.message : 'Lookup failed.');
@@ -74,7 +75,7 @@ export default function Scan() {
         </Text>
         <View style={{ width: 240, gap: SPACE.sm }}>
           <Button title="Allow camera" onPress={requestPermission} />
-          <Button title="Not now" variant="plain" onPress={() => router.back()} />
+          <Button title="Not now" variant="plain" onPress={() => goBack(router)} />
         </View>
       </View>
     );
@@ -85,7 +86,7 @@ export default function Scan() {
       <BarcodeScanner active={status === 'scanning'} onScanned={onScanned} />
       <View style={[styles.overlay, { paddingTop: insets.top + SPACE.sm, paddingBottom: insets.bottom + SPACE.xl }]} pointerEvents="box-none">
         <View style={styles.header}>
-          <PressableScale onPress={() => router.back()} hitSlop={10} style={styles.close}>
+          <PressableScale onPress={() => goBack(router)} hitSlop={10} style={styles.close}>
             <Icon name="close" size={20} color="#FFFFFF" strokeWidth={2.6} />
           </PressableScale>
           <Text variant="headline" color="#FFFFFF">

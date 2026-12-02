@@ -177,9 +177,18 @@ export default function Devices() {
         </>
       )}
 
+      {Platform.OS === 'web' && (
+        <ListGroup
+          header="Sleep, steps and watch workouts"
+          footer="What your watch records then shows up here, and for your coach, by itself."
+        >
+          <ListRow icon="watch" title="Connect on your phone" subtitle="Open Metakai Train on your phone, go to You → Watches and connect Health Connect (Android) or Apple Health (iPhone)." />
+        </ListGroup>
+      )}
+
       <ListGroup
         header="Live heart rate"
-        footer="For watches that broadcast heart rate (Garmin, Polar, COROS, Suunto, Amazfit) and chest straps. Shows during workouts and recordings, and saves your average and peak."
+        footer={`For watches that broadcast heart rate (Garmin, Polar, COROS, Suunto, Amazfit) and chest straps. Shows during workouts and recordings, and saves your average and peak.${Platform.OS === 'web' ? ' In a browser this works in Chrome and Edge.' : ''}`}
       >
         {watch.hrDevice ? (
           <>

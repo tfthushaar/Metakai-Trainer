@@ -18,7 +18,7 @@ import { ACHIEVEMENTS } from '../../lib/achievements';
 import { tierFor } from '../../lib/ranks';
 import { AchievementBadge, CATEGORY_COLOR, TierBadge } from './components';
 import { currentPhysiqueRank, currentRunRank } from './repo';
-import { GymBoardCard } from '../trainer/components';
+import { GymBoardCard } from '../gym/components';
 import { usePerson } from './usePerson';
 
 const RANK_TABLES = ['workouts', 'workout_exercises', 'workout_sets', 'cardio_sessions', 'weight_entries', 'profile'] as const;

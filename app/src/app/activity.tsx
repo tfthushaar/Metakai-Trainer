@@ -17,6 +17,7 @@ import { PressableScale } from '../ui/PressableScale';
 import { Screen } from '../ui/Screen';
 import { Text } from '../ui/Text';
 import { Alert } from '../ui/Alert';
+import { goBack } from '../ui/nav';
 
 export default function Activity() {
   const { colors } = useTheme();
@@ -53,7 +54,7 @@ export default function Activity() {
         style: 'destructive',
         onPress: () => {
           deleteCardio(session.id);
-          router.back();
+          goBack(router);
         },
       },
     ]);

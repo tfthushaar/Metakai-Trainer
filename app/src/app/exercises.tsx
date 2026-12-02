@@ -18,6 +18,7 @@ import { haptic } from '../ui/haptics';
 import { Icon } from '../ui/Icon';
 import { PressableScale } from '../ui/PressableScale';
 import { Text } from '../ui/Text';
+import { goBack } from '../ui/nav';
 
 const EQUIPMENT_FILTERS: Equipment[] = ['barbell', 'dumbbell', 'machine', 'cable', 'bodyweight', 'kettlebell', 'band', 'ez_bar'];
 
@@ -88,13 +89,13 @@ export default function Exercises() {
 
   const confirm = () => {
     onPick?.(selected);
-    router.back();
+    goBack(router);
   };
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: insets.top + SPACE.sm }}>
       <View style={styles.header}>
-        <PressableScale onPress={() => router.back()} hitSlop={10} style={styles.headerButton}>
+        <PressableScale onPress={() => goBack(router)} hitSlop={10} style={styles.headerButton}>
           <Icon name={picking ? 'close' : 'chevronLeft'} size={24} color={colors.accent} strokeWidth={2.4} />
         </PressableScale>
         <Text variant="headline">{picking ? (splitGroup ? `Add ${GROUP_LABEL[splitGroup]} exercises` : 'Add exercises') : 'Exercises'}</Text>

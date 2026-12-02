@@ -19,6 +19,8 @@ import { HabitsCard } from '../../modules/habits/HabitsCard';
 import { listSupplements, setTaken, takenOn } from '../../modules/health/repo';
 import { RanksTodayCard } from '../../modules/ranks/RanksSummary';
 import { WatchTodayCard } from '../../modules/wearables/components';
+import { CoachTodayCard, GymTodayCard } from '../../modules/gym/components';
+import { useInGym } from '../../modules/gym/store';
 import { readinessFor, RECOVERY_TABLES } from '../../modules/recovery/repo';
 import { ElapsedText } from '../../modules/workouts/components';
 import { activeWorkout, listWorkouts, routinesForWeekday, startWorkout } from '../../modules/workouts/repo';
@@ -31,6 +33,7 @@ import { Screen } from '../../ui/Screen';
 import { Text } from '../../ui/Text';
 import { SPRING } from '../../ui/motion';
 import { WeightChart } from '../../ui/WeightChart';
+import { Columns } from '../../ui/responsive';
 
 function greeting() {
   const h = new Date().getHours();
@@ -75,6 +78,9 @@ export default function Today() {
   const habitsOn = useFeature('habits');
   const recoveryOn = useFeature('recovery');
   const healthOn = useFeature('health');
+  const trainerOn = useFeature('trainer');
+  const gymOn = useFeature('gym');
+  const inGym = useInGym();
   const active = useQuery(['workouts'], activeWorkout);
   const lastWorkout = useQuery(['workouts', 'workout_sets'], () => listWorkouts(1)[0] ?? null);
   const todayDay = useQuery(['routines', 'routine_items', 'splits'], () => routinesForWeekday(new Date().getDay()).find((r) => r.items.length > 0) ?? null);
@@ -250,6 +256,9 @@ export default function Today() {
           </View>
         </Card>
     ) : null,
+    // Only when they'll show, so empty cards don't take a column's place on wide screens.
+    coach: inGym && trainerOn ? <CoachTodayCard index={idx('coach')} /> : null,
+    gym: inGym && gymOn ? <GymTodayCard index={idx('gym')} /> : null,
     ranks: <RanksTodayCard index={idx('ranks')} />,
     watch: <WatchTodayCard index={idx('watch')} />,
     readiness: recoveryOn ? (
@@ -322,13 +331,13 @@ export default function Today() {
         </Card>
       )}
 
-      {visibleCards
-        .filter((id) => blocks[id])
-        .map((id, i) => (
-          <View key={id} style={i > 0 && { marginTop: SPACE.md }}>
-            {blocks[id]}
-          </View>
-        ))}
+      <Columns spacing={SPACE.md}>
+        {visibleCards
+          .filter((id) => blocks[id])
+          .map((id) => (
+            <View key={id}>{blocks[id]}</View>
+          ))}
+      </Columns>
 
       {!phase && (
         <Card index={visibleCards.length} style={{ marginTop: SPACE.md }}>

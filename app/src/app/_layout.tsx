@@ -4,11 +4,11 @@ import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import { useFonts } from 'expo-font';
-import { Stack, useRouter } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationTheme, useRouter } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Platform, View } from 'react-native';
 import { ReducedMotionConfig, ReduceMotion } from 'react-native-reanimated';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -20,6 +20,9 @@ import { useSettings } from '../core/store/settings';
 import { ThemeProvider, useTheme } from '../core/theme/ThemeProvider';
 import { ToastHost } from '../ui/Toast';
 import { AlertHost } from '../ui/Alert';
+import { useScreenSize } from '../ui/responsive';
+import { useGym } from '../modules/gym/store';
+import { appTitle, startGymSync } from '../modules/gym/sync';
 import { AppLockGate } from '../core/AppLock';
 import { onNotificationOpened } from '../core/notify';
 import { syncReminders } from '../core/reminders';
@@ -62,29 +65,49 @@ function useNotificationLinks() {
   }, [router]);
 }
 
+/** Keeps a signed-in member's data in their gym account, and names the browser tab after the gym. */
+function useGymAccount() {
+  const userId = useGym((s) => s.account?.userId);
+  const gym = useGym((s) => s.gym ?? s.pending);
+  useEffect(() => startGymSync(), [userId]);
+  useEffect(() => {
+    if (Platform.OS === 'web') document.title = appTitle(gym);
+  }, [gym]);
+}
+
 function RootStack() {
   const { colors, dark } = useTheme();
   useNotificationLinks();
+  useGymAccount();
   useWatchAutoSync();
   useWidgetRefresh();
   const authMode = useSettings((s) => s.authMode);
   const onboarded = useSettings((s) => s.onboarded);
   const reduceMotion = useSettings((s) => s.reduceMotion);
+  // On a computer, single screens (forms, logs, the workout) keep a comfortable width; the tabs use it all.
+  const { wide, readable } = useScreenSize();
+  const sized = wide ? { width: '100%' as const, maxWidth: readable, alignSelf: 'center' as const } : null;
 
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(colors.background).catch(() => {});
   }, [colors.background]);
 
   const modal = { presentation: 'modal', animation: 'slide_from_bottom', gestureEnabled: true } as const;
+  // The navigator paints around screens too (beside a centred screen on a computer): use our colours.
+  const navigationTheme = useMemo(() => {
+    const base = dark ? DarkTheme : DefaultTheme;
+    return { ...base, colors: { ...base.colors, background: colors.background, card: colors.surface, text: colors.text, border: colors.separator, primary: colors.accent } };
+  }, [dark, colors]);
 
   return (
     <>
       <StatusBar style={dark ? 'light' : 'dark'} />
       {reduceMotion && <ReducedMotionConfig mode={ReduceMotion.Always} />}
+      <NavigationTheme value={navigationTheme}>
       <Stack
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: colors.background },
+          contentStyle: { backgroundColor: colors.background, ...sized },
           animation: 'ios_from_right',
         }}
       >
@@ -95,7 +118,7 @@ function RootStack() {
           <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
         </Stack.Protected>
         <Stack.Protected guard={authMode !== 'none' && onboarded}>
-          <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+          <Stack.Screen name="(tabs)" options={{ animation: 'fade', contentStyle: { backgroundColor: colors.background } }} />
           <Stack.Screen name="log-food" options={modal} />
           <Stack.Screen name="log-weight" options={modal} />
           <Stack.Screen name="quick-add" options={modal} />
@@ -138,8 +161,13 @@ function RootStack() {
           <Stack.Screen name="goal" />
           <Stack.Screen name="targets" />
           <Stack.Screen name="settings" />
+          <Stack.Screen name="coach" />
+          <Stack.Screen name="messages" />
+          <Stack.Screen name="gym" />
         </Stack.Protected>
+        <Stack.Screen name="join/[code]" options={{ animation: 'fade' }} />
       </Stack>
+      </NavigationTheme>
       <ToastHost />
       <AlertHost />
       {Platform.OS !== 'web' && <AppLockGate />}
@@ -147,15 +175,11 @@ function RootStack() {
   );
 }
 
-/** Web: a phone-width column on wide screens, so desktop browsers show the app as it is on a phone. */
+/** Web: the app fills the window; screens decide their own width (see ui/responsive). */
 function WebFrame({ children }: { children: ReactNode }) {
   const { colors } = useTheme();
   if (Platform.OS !== 'web') return children;
-  return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <View style={{ flex: 1, width: '100%', maxWidth: 520, alignSelf: 'center', overflow: 'hidden' }}>{children}</View>
-    </View>
-  );
+  return <View style={{ flex: 1, backgroundColor: colors.background, overflow: 'hidden' }}>{children}</View>;
 }
 
 export default function RootLayout() {

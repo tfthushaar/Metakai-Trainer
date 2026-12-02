@@ -17,6 +17,7 @@ import { Icon } from '../ui/Icon';
 import { PressableScale } from '../ui/PressableScale';
 import { NumberPrompt } from '../ui/NumberPrompt';
 import { Text } from '../ui/Text';
+import { goBack } from '../ui/nav';
 
 const BARS = [20, 15, 10];
 
@@ -47,7 +48,7 @@ export default function Plates() {
     <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: insets.top + SPACE.sm }}>
       <View style={styles.header}>
         <Text variant="title2">Plate calculator</Text>
-        <PressableScale onPress={() => router.back()} hitSlop={10} style={[styles.close, { backgroundColor: colors.fill }]}>
+        <PressableScale onPress={() => goBack(router)} hitSlop={10} style={[styles.close, { backgroundColor: colors.fill }]}>
           <Icon name="close" size={18} color={colors.textSecondary} strokeWidth={2.6} />
         </PressableScale>
       </View>

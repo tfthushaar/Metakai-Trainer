@@ -15,6 +15,7 @@ import { Text } from '../ui/Text';
 import { TextField } from '../ui/TextField';
 import { toast } from '../ui/Toast';
 import { Alert } from '../ui/Alert';
+import { goBack } from '../ui/nav';
 
 interface Draft {
   name: string;
@@ -85,7 +86,7 @@ export default function LogEntryEdit() {
     });
     haptic.success();
     toast('Item updated');
-    router.back();
+    goBack(router);
   };
 
   const remove = () =>
@@ -98,7 +99,7 @@ export default function LogEntryEdit() {
           deleteLogEntry(entry.id);
           haptic.medium();
           toast('Item deleted');
-          router.back();
+          goBack(router);
         },
       },
     ]);

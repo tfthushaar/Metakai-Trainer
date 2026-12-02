@@ -1,5 +1,6 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,6 +9,9 @@ import { getActivePhase, getProfile } from '../../core/db/repo';
 import { useSettings } from '../../core/store/settings';
 import { useTheme } from '../../core/theme/ThemeProvider';
 import { SPACE } from '../../core/theme/typography';
+import { gymCloud } from '../../modules/gym/api';
+import { GymMark } from '../../modules/gym/components';
+import { useGym } from '../../modules/gym/store';
 import { Button } from '../../ui/Button';
 import { enterUp } from '../../ui/motion';
 import { Ring } from '../../ui/Ring';
@@ -27,62 +31,106 @@ function LogoRings() {
   );
 }
 
+/**
+ * The first screen. Opened from a gym's link it is that gym's: its logo, name and welcome, and one
+ * button to join. Otherwise people join with a code, sign in, or use the app on their own.
+ */
 export default function Welcome() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const setSettings = useSettings((s) => s.set);
-  const [restoring, setRestoring] = useState<'file' | null>(null);
-
-  /** After a restore, skip onboarding when the backup brought a profile. */
-  const finishRestore = () => {
-    const onboarded = getProfile() != null && getActivePhase() != null;
-    setSettings({ authMode: 'guest', onboarded });
-    if (!onboarded) toast('Backup restored. Finish setting up your goal.');
-  };
+  const pending = useGym((s) => s.pending);
+  const [restoring, setRestoring] = useState(false);
 
   const fromFile = async () => {
-    setRestoring('file');
+    setRestoring(true);
     try {
-      if (await pickAndRestoreBackup()) finishRestore();
+      if (await pickAndRestoreBackup()) {
+        const onboarded = getProfile() != null && getActivePhase() != null;
+        setSettings({ authMode: 'guest', onboarded });
+        if (!onboarded) toast('Backup restored. Finish setting up your goal.');
+      }
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Could not restore that file.');
     } finally {
-      setRestoring(null);
+      setRestoring(false);
     }
   };
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top + 40, paddingBottom: insets.bottom + SPACE.xl }]}>
+    <ScrollView contentContainerStyle={[styles.root, { paddingTop: insets.top + 40, paddingBottom: insets.bottom + SPACE.xl }]} keyboardShouldPersistTaps="handled">
       <View style={styles.hero}>
-        <LogoRings />
-        <Animated.View entering={enterUp(2)} style={{ alignItems: 'center' }}>
-          <Text variant="display" align="center">
-            metakai
-          </Text>
-          <Text variant="title3" tone="secondary" align="center" weight="medium" style={{ marginTop: 6 }}>
-            Build the body you want.
-          </Text>
-        </Animated.View>
-        <Animated.View entering={enterUp(3)}>
-          <Text variant="subhead" tone="tertiary" align="center" style={{ marginTop: SPACE.lg, maxWidth: 300 }}>
-            Food, weight and progress in one place. Cut, bulk or recomp.
-          </Text>
-        </Animated.View>
+        {pending ? (
+          <>
+            <Animated.View entering={FadeIn.duration(500)} style={styles.logo}>
+              <GymMark name={pending.name} brand={pending.branding} size={112} />
+            </Animated.View>
+            <Animated.View entering={enterUp(2)} style={{ alignItems: 'center' }}>
+              <Text variant="largeTitle" align="center">
+                {pending.name}
+              </Text>
+              {pending.trainerName && (
+                <Text variant="title3" tone="secondary" align="center" weight="medium" style={{ marginTop: 6 }}>
+                  {`with ${pending.trainerName}`}
+                </Text>
+              )}
+            </Animated.View>
+            <Animated.View entering={enterUp(3)}>
+              <Text variant="body" tone="secondary" align="center" style={styles.blurb}>
+                {pending.branding.welcome || 'Your workouts, food and progress in one place, with your coach beside you.'}
+              </Text>
+            </Animated.View>
+          </>
+        ) : (
+          <>
+            <LogoRings />
+            <Animated.View entering={enterUp(2)} style={{ alignItems: 'center' }}>
+              <Text variant="display" align="center">
+                metakai
+              </Text>
+              <Text variant="title3" tone="secondary" align="center" weight="medium" style={{ marginTop: 6 }}>
+                Train with your gym.
+              </Text>
+            </Animated.View>
+            <Animated.View entering={enterUp(3)}>
+              <Text variant="body" tone="tertiary" align="center" style={styles.blurb}>
+                Log workouts and meals in seconds, see your progress, and stay in touch with your coach.
+              </Text>
+            </Animated.View>
+          </>
+        )}
       </View>
 
       <Animated.View entering={enterUp(5)} style={styles.actions}>
-        <Button title="Get started" onPress={() => setSettings({ authMode: 'guest' })} />
-        <Button title="Restore from a backup file" variant="plain" onPress={fromFile} loading={restoring === 'file'} disabled={restoring != null} />
-        <Text variant="footnote" tone="tertiary" align="center">
-          
-        </Text>
+        {gymCloud && (
+          <>
+            <Button title={pending ? `Join ${pending.name}` : 'Join my gym'} onPress={() => router.push('/join')} />
+            <Button title="I already have an account" variant="gray" onPress={() => router.push('/signin')} />
+          </>
+        )}
+        {!pending && (
+          <>
+            <Button title="Use without a gym" variant="plain" onPress={() => setSettings({ authMode: 'guest' })} />
+            <Button title="Restore from a backup file" variant="plain" size="sm" onPress={fromFile} loading={restoring} disabled={restoring} />
+          </>
+        )}
+        {pending && (
+          <>
+            <Button title="Not your gym? Start without it" variant="plain" size="sm" onPress={() => useGym.getState().set({ pending: null })} />
+            <Text variant="caption" tone="tertiary" align="center">
+              Powered by Metakai
+            </Text>
+          </>
+        )}
       </Animated.View>
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, paddingHorizontal: SPACE.xl },
-  hero: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  logo: { marginBottom: SPACE.xxxl },
-  actions: { gap: SPACE.md },
+  root: { flexGrow: 1, paddingHorizontal: SPACE.xl, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  hero: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 360 },
+  logo: { marginBottom: SPACE.xxl },
+  blurb: { marginTop: SPACE.lg, maxWidth: 340 },
+  actions: { gap: SPACE.md, marginTop: SPACE.xl },
 });

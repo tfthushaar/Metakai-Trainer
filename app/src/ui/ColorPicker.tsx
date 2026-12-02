@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { PanResponder, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { PanResponder, Platform, StyleSheet, View, type LayoutChangeEvent, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { useTheme } from '../core/theme/ThemeProvider';
@@ -13,6 +13,11 @@ const SEGMENTS = 90;
 const SUGGESTIONS = ['#FF453A', '#FF9F0A', '#FFD60A', '#30D158', '#64D2FF', '#0A84FF', '#5E5CE6', '#BF5AF2', '#FF375F', '#FFFFFF', '#8E8E93', '#000000'];
 /** How often a drag pushes the colour to the rest of the app. */
 const LIVE_MS = 90;
+/**
+ * In a browser, a touch drag on the wheel or slider would scroll the page instead (and cancel the
+ * drag after a few pixels), and a mouse drag would select text. These surfaces own their gestures.
+ */
+const DRAG_SURFACE = Platform.select<ViewStyle>({ web: { touchAction: 'none', userSelect: 'none', cursor: 'pointer' } as ViewStyle, default: {} });
 
 function wedge(cx: number, cy: number, r: number, a0: number, a1: number): string {
   const p = (a: number) => `${cx + r * Math.cos((a * Math.PI) / 180)} ${cy + r * Math.sin((a * Math.PI) / 180)}`;
@@ -107,7 +112,12 @@ export function ColorPicker({ value, onChange }: { value: string; onChange: (hex
   return (
     <View style={{ gap: SPACE.lg }} onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}>
       {size > 0 && (
-        <View style={{ width: size, height: size, alignSelf: 'center' }} {...wheel.panHandlers}>
+        <View
+          style={[{ width: size, height: size, alignSelf: 'center' }, DRAG_SURFACE]}
+          accessibilityLabel="Colour wheel"
+          testID="color-wheel"
+          {...wheel.panHandlers}
+        >
           <Svg width={size} height={size} pointerEvents="none">
             <Defs>
               <RadialGradient id="white" cx="50%" cy="50%" r="50%">
@@ -129,10 +139,16 @@ export function ColorPicker({ value, onChange }: { value: string; onChange: (hex
       )}
 
       <View
-        style={styles.slider}
+        style={[styles.slider, DRAG_SURFACE]}
         onLayout={(e) => {
           sliderWidth.current = e.nativeEvent.layout.width;
         }}
+        accessibilityRole="adjustable"
+        accessibilityLabel="Brightness"
+        accessibilityValue={{ min: 0, max: 100, now: Math.round(hsv.v * 100) }}
+        accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+        onAccessibilityAction={(e) => push({ ...current.current, v: Math.min(1, Math.max(0, current.current.v + (e.nativeEvent.actionName === 'increment' ? 0.05 : -0.05))) }, true)}
+        testID="brightness-slider"
         {...slider.panHandlers}
       >
         <Svg width="100%" height="100%" pointerEvents="none">

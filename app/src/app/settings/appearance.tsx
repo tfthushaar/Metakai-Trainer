@@ -18,6 +18,7 @@ import { Screen } from '../../ui/Screen';
 import { SegmentedControl } from '../../ui/SegmentedControl';
 import { Text } from '../../ui/Text';
 import { Toggle } from '../../ui/Toggle';
+import { useGym } from '../../modules/gym/store';
 
 function Swatch({ id, selected, dark, onPress }: { id: PresetAccent; selected: boolean; dark: boolean; onPress: () => void }) {
   const { colors } = useTheme();
@@ -93,9 +94,18 @@ export default function AppearanceSettings() {
   const router = useRouter();
   const settings = useSettings();
   const customBackground = settings.accent === 'custom' && settings.customColors.background != null;
+  const gym = useGym((s) => s.gym);
+  const gymTheme = useGym((s) => s.gymTheme && s.gym?.branding.primary != null);
+  /** Choosing a colour of your own means you no longer want the gym's. */
+  const own = () => useGym.getState().set({ gymTheme: false });
 
   return (
     <Screen title="Appearance" back>
+      {gym?.branding.primary && (
+        <ListGroup footer={gymTheme ? 'Pick a colour below to use your own instead.' : undefined}>
+          <ListRow title={`Use ${gym.name}’s colours`} accessory={<Toggle value={gymTheme} onChange={(v) => useGym.getState().set({ gymTheme: v })} />} />
+        </ListGroup>
+      )}
       <Card>
         <View style={styles.hero}>
           <Ring size={88} stroke={10} progress={0.72}>
@@ -142,11 +152,15 @@ export default function AppearanceSettings() {
         <Card>
           <View style={styles.swatches}>
             {ACCENT_ORDER.map((id) => (
-              <Swatch key={id} id={id} dark={dark} selected={settings.accent === id} onPress={() => settings.set({ accent: id })} />
+              <Swatch key={id} id={id} dark={dark} selected={settings.accent === id} onPress={() => {
+                own();
+                settings.set({ accent: id });
+              }} />
             ))}
             <CustomSwatch
               selected={settings.accent === 'custom'}
               onPress={() => {
+                own();
                 settings.set({ accent: 'custom' });
                 router.push('/settings/colors');
               }}

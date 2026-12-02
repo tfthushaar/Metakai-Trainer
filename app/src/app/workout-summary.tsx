@@ -21,6 +21,7 @@ import { Screen } from '../ui/Screen';
 import { Text } from '../ui/Text';
 import { toast } from '../ui/Toast';
 import { Alert } from '../ui/Alert';
+import { goBack } from '../ui/nav';
 
 const TABLES = ['workouts', 'workout_exercises', 'workout_sets'] as const;
 const FEEL = ['Rough', 'Hard', 'Solid', 'Great', 'Best ever'];
@@ -64,7 +65,7 @@ export default function WorkoutSummary() {
         style: 'destructive',
         onPress: () => {
           discardWorkout(workout.id);
-          router.back();
+          goBack(router);
         },
       },
     ]);
@@ -186,7 +187,7 @@ export default function WorkoutSummary() {
       )}
 
       <View style={{ gap: SPACE.sm, marginTop: SPACE.xl }}>
-        {fresh && <Button title="Done" onPress={() => router.back()} />}
+        {fresh && <Button title="Done" onPress={() => goBack(router)} />}
         {!workout.routineId && (
           <Button title={savedRoutine ? 'Saved to routines' : 'Save as routine'} variant="gray" icon={savedRoutine ? 'check' : 'plus'} onPress={saveRoutine} disabled={savedRoutine} />
         )}

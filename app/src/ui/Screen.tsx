@@ -16,6 +16,8 @@ import { BarBackground } from './BarBackground';
 import { Icon } from './Icon';
 import { PressableScale } from './PressableScale';
 import { Text } from './Text';
+import { useScreenSize } from './responsive';
+import { goBack } from './nav';
 
 export const TAB_BAR_SPACE = 96;
 
@@ -40,6 +42,9 @@ export function Screen({ title, subtitle, children, accessory, back, tabBar, con
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const scrollY = useSharedValue(0);
+  // On wide windows the tab screens sit beside the side rail instead of above a floating bar.
+  const { wide, rail } = useScreenSize();
+  const beside = tabBar && wide ? rail : 0;
 
   const onScroll = useAnimatedScrollHandler((e) => {
     scrollY.value = e.contentOffset.y;
@@ -70,8 +75,9 @@ export function Screen({ title, subtitle, children, accessory, back, tabBar, con
         contentContainerStyle={[
           {
             paddingTop: insets.top + COMPACT_HEIGHT + (back ? 0 : 4),
-            paddingBottom: (tabBar ? TAB_BAR_SPACE : 32) + insets.bottom,
-            paddingHorizontal: SPACE.lg,
+            paddingBottom: (tabBar && !wide ? TAB_BAR_SPACE : 32) + insets.bottom,
+            paddingLeft: beside + (wide ? SPACE.xxl : SPACE.lg),
+            paddingRight: wide ? SPACE.xxl : SPACE.lg,
           },
           contentStyle,
         ]}
@@ -90,14 +96,14 @@ export function Screen({ title, subtitle, children, accessory, back, tabBar, con
         {children}
       </Animated.ScrollView>
 
-      <View style={[styles.bar, { paddingTop: insets.top, height: insets.top + COMPACT_HEIGHT }]} pointerEvents="box-none">
+      <View style={[styles.bar, { left: beside, paddingTop: insets.top, height: insets.top + COMPACT_HEIGHT }]} pointerEvents="box-none">
         <Animated.View style={[StyleSheet.absoluteFill, barStyle]} pointerEvents="none">
           <BarBackground />
           <View style={[styles.hairline, { backgroundColor: colors.separator }]} />
         </Animated.View>
         <View style={styles.barContent} pointerEvents="box-none">
           {back ? (
-            <PressableScale onPress={() => router.back()} hitSlop={12} feedback="selection" style={styles.back}>
+            <PressableScale onPress={() => goBack(router)} hitSlop={12} feedback="selection" style={styles.back} accessibilityLabel="Back">
               <Icon name="chevronLeft" size={26} color={colors.accent} strokeWidth={2.4} />
             </PressableScale>
           ) : (

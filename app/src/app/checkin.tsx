@@ -15,6 +15,7 @@ import { GOALS } from '../lib/goals';
 import { HARD_MIN_KCAL } from '../lib/targets';
 import { displayWeight, weightUnit } from '../lib/units';
 import { CoachCard } from '../modules/coach/CoachCard';
+import { CheckinSend } from '../modules/gym/CheckinSend';
 import { Button } from '../ui/Button';
 import { Card, SectionHeader } from '../ui/Card';
 import { haptic } from '../ui/haptics';
@@ -158,6 +159,8 @@ export default function CheckinScreen() {
           <Metric label="Workouts" value={current.plannedWorkouts ? `${current.workouts} / ${current.plannedWorkouts}` : String(current.workouts)} />
         </View>
       </Card>
+
+      <CheckinSend week={current} targetKcal={targets.kcal} targetProtein={targets.protein} />
 
       {coachOn && profile && currentKg != null && (
         <CoachCard

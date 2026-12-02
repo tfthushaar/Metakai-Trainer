@@ -18,6 +18,7 @@ import { PressableScale } from '../ui/PressableScale';
 import { Stepper } from '../ui/Stepper';
 import { Text } from '../ui/Text';
 import { toast } from '../ui/Toast';
+import { goBack } from '../ui/nav';
 
 const KM_PER_MI = 1.609344;
 const DAY_OFFSETS = [0, -1, -2];
@@ -64,7 +65,7 @@ export default function LogCardio() {
     addCardio({ dateKey: addDays(dateKey(), dayOffset), kind, durationMin: minutes, distanceKm, avgHr, rpe, kcal, intervals: null, note: null });
     haptic.success();
     toast(`${def.label} saved · ≈${kcal} kcal`);
-    router.back();
+    goBack(router);
   };
 
   return (
@@ -73,7 +74,7 @@ export default function LogCardio() {
         <View style={[styles.grabber, { backgroundColor: colors.textTertiary }]} />
         <View style={styles.headerRow}>
           <Text variant="title2">Log cardio</Text>
-          <PressableScale onPress={() => router.back()} hitSlop={10} style={[styles.close, { backgroundColor: colors.fill }]}>
+          <PressableScale onPress={() => goBack(router)} hitSlop={10} style={[styles.close, { backgroundColor: colors.fill }]}>
             <Icon name="close" size={18} color={colors.textSecondary} strokeWidth={2.6} />
           </PressableScale>
         </View>

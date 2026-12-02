@@ -32,7 +32,7 @@ export default function ManageData() {
         Your data is kept on this device. Back it up to a file before switching devices.
       </Text>
       <ListGroup header="Backup">
-        <ListRow icon="cloud" title="Backup & sync" onPress={() => router.push('/settings/backup')} />
+        <ListRow icon="arrowUp" title="Backup file" onPress={() => router.push('/settings/backup')} />
       </ListGroup>
       <ListGroup>
         <ListRow title="Erase all data" destructive onPress={erase} chevron={false} />

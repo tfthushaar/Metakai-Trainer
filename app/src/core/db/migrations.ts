@@ -452,4 +452,8 @@ export const MIGRATIONS: string[] = [
   ALTER TABLE workouts ADD COLUMN external_id TEXT;
   CREATE INDEX workouts_external ON workouts (external_id);
   `,
+  `
+  -- Routines a gym coach assigned ('coach'); the coach's updates replace them.
+  ALTER TABLE routines ADD COLUMN source TEXT;
+  `,
 ];

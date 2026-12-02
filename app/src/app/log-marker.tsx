@@ -14,6 +14,7 @@ import { Icon } from '../ui/Icon';
 import { PressableScale } from '../ui/PressableScale';
 import { Text } from '../ui/Text';
 import { toast } from '../ui/Toast';
+import { goBack } from '../ui/nav';
 
 const DAY_OFFSETS = [0, -1, -2, -7];
 const num = (t: string) => {
@@ -50,7 +51,7 @@ export default function LogMarker() {
     });
     haptic.success();
     toast('Saved');
-    router.back();
+    goBack(router);
   };
 
   const field = (text: string, onChange: (t: string) => void, placeholder: string, suffix?: string) => (
@@ -78,7 +79,7 @@ export default function LogMarker() {
         <View style={[styles.grabber, { backgroundColor: colors.textTertiary }]} />
         <View style={styles.headerRow}>
           <Text variant="title2">Log health marker</Text>
-          <PressableScale onPress={() => router.back()} hitSlop={10} style={[styles.close, { backgroundColor: colors.fill }]}>
+          <PressableScale onPress={() => goBack(router)} hitSlop={10} style={[styles.close, { backgroundColor: colors.fill }]}>
             <Icon name="close" size={18} color={colors.textSecondary} strokeWidth={2.6} />
           </PressableScale>
         </View>

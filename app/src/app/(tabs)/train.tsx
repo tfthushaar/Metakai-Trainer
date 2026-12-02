@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { useQuery } from '../../core/db/useQuery';
 import { useLayout } from '../../core/store/layouts';
+import { Columns, useScreenSize } from '../../ui/responsive';
 import { useFeature } from '../../core/store/settings';
 import { useTheme } from '../../core/theme/ThemeProvider';
 import { RADIUS, SPACE } from '../../core/theme/typography';
@@ -437,6 +438,7 @@ export default function Train() {
   /** Sections that start with their own header already carry top spacing. */
   const HEADED = new Set(['split', 'overload', 'cardio', 'routines', 'history', 'tools']);
   const shown = sections.filter((id) => blocks[id]);
+  const { columns } = useScreenSize();
 
   return (
     <Screen
@@ -448,11 +450,19 @@ export default function Train() {
         </PressableScale>
       }
     >
-      {shown.map((id, i) => (
-        <View key={id} style={i > 0 && !HEADED.has(id) && { marginTop: SPACE.md }}>
-          {blocks[id]}
-        </View>
-      ))}
+      {columns > 1 ? (
+        <Columns spacing={SPACE.md}>
+          {shown.map((id) => (
+            <View key={id}>{blocks[id]}</View>
+          ))}
+        </Columns>
+      ) : (
+        shown.map((id, i) => (
+          <View key={id} style={i > 0 && !HEADED.has(id) && { marginTop: SPACE.md }}>
+            {blocks[id]}
+          </View>
+        ))
+      )}
     </Screen>
   );
 }

@@ -20,6 +20,8 @@ export const LAYOUTS: Record<LayoutScreen, { title: string; description: string;
     title: 'Today',
     description: 'Cards on the Today screen.',
     sections: [
+      { id: 'coach', name: 'Your coach', module: 'trainer' },
+      { id: 'gym', name: 'Gym news', module: 'gym' },
       { id: 'macros', name: 'Calories & macros', module: 'food' },
       { id: 'logPrompt', name: 'Log food & meals', module: 'food', hiddenByDefault: true },
       { id: 'weight', name: 'Weight & goal' },

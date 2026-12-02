@@ -15,6 +15,7 @@ import { Screen } from '../../ui/Screen';
 import { SegmentedControl } from '../../ui/SegmentedControl';
 import { Text } from '../../ui/Text';
 import { Toggle } from '../../ui/Toggle';
+import { useGym } from '../../modules/gym/store';
 
 type Slot = 'primary' | 'secondary' | 'background';
 
@@ -31,7 +32,11 @@ export default function CustomColorsScreen() {
   const set = useSettings((s) => s.set);
   const [slot, setSlot] = useState<Slot>('primary');
 
-  const update = (patch: Partial<CustomColors>) => set({ accent: 'custom', customColors: { ...useSettings.getState().customColors, ...patch } });
+  const update = (patch: Partial<CustomColors>) => {
+    // Your own colours replace the gym's.
+    useGym.getState().set({ gymTheme: false });
+    set({ accent: 'custom', customColors: { ...useSettings.getState().customColors, ...patch } });
+  };
   const value = slot === 'background' ? (custom.background ?? '#101014') : custom[slot];
 
   return (

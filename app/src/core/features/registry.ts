@@ -19,6 +19,8 @@ export type ModuleId =
   | 'rank_run'
   | 'achievements'
   | 'coach'
+  | 'trainer'
+  | 'gym'
   | 'wearables';
 
 export type ModuleGroup = 'Nutrition' | 'Body' | 'Training' | 'Lifestyle' | 'Motivation' | 'Coaching' | 'Devices';
@@ -197,9 +199,27 @@ export const MODULES: Record<ModuleId, ModuleDef> = {
   coach: {
     id: 'coach',
     name: 'AI coach',
-    description: 'Short notes on your weekly check-in from your own AI key.',
+    description: 'Short AI notes on your weekly check-in, through your gym or your own key.',
     group: 'Coaching',
     requires: ['food'],
+    permissions: [],
+    status: 'available',
+  },
+  trainer: {
+    id: 'trainer',
+    name: 'Your coach',
+    description: 'Messages, the plan your coach sets and weekly check-ins, when you’ve joined a gym.',
+    group: 'Coaching',
+    requires: [],
+    permissions: [],
+    status: 'available',
+  },
+  gym: {
+    id: 'gym',
+    name: 'Gym feed',
+    description: 'News, events, competitions and leaderboards from your gym.',
+    group: 'Coaching',
+    requires: [],
     permissions: [],
     status: 'available',
   },
@@ -211,7 +231,6 @@ export const MODULES: Record<ModuleId, ModuleDef> = {
     requires: [],
     permissions: ['health', 'bluetooth'],
     status: 'available',
-    phoneOnly: true,
   },
 };
 
@@ -219,15 +238,16 @@ export const GROUP_ORDER: ModuleGroup[] = ['Nutrition', 'Body', 'Training', 'Lif
 
 /** Built, runnable on this platform, and so is everything it depends on (Run pass needs GPS). */
 export const isAvailable = (id: ModuleId): boolean =>
-  MODULES[id].status === 'available' && !(MODULES[id].phoneOnly && Platform.OS === 'web') && MODULES[id].requires.every(isAvailable);
+  // Unknown ids (from a newer backup or a gym's settings) are simply not available.
+  MODULES[id]?.status === 'available' && !(MODULES[id].phoneOnly && Platform.OS === 'web') && MODULES[id].requires.every(isAvailable);
 
 export type PresetId = 'cut' | 'lean_bulk' | 'recomp' | 'maintain' | 'minimal' | 'everything';
 
 export const PRESETS: Record<PresetId, { name: string; modules: ModuleId[] }> = {
-  cut: { name: 'Cut', modules: ['food', 'water', 'predictions', 'measurements', 'body_comp', 'photos', 'milestones', 'workouts', 'cardio', 'habits', 'rank_physique', 'achievements', 'wearables'] },
-  lean_bulk: { name: 'Lean bulk', modules: ['food', 'predictions', 'workouts', 'recovery', 'measurements', 'photos', 'milestones', 'rank_physique', 'achievements', 'wearables'] },
-  recomp: { name: 'Recomp', modules: ['food', 'predictions', 'workouts', 'cardio', 'recovery', 'measurements', 'body_comp', 'photos', 'milestones', 'rank_physique', 'achievements', 'wearables'] },
-  maintain: { name: 'Maintain', modules: ['food', 'workouts', 'habits', 'achievements', 'wearables'] },
+  cut: { name: 'Cut', modules: ['trainer', 'gym', 'food', 'water', 'predictions', 'measurements', 'body_comp', 'photos', 'milestones', 'workouts', 'cardio', 'habits', 'rank_physique', 'achievements', 'wearables'] },
+  lean_bulk: { name: 'Lean bulk', modules: ['trainer', 'gym', 'food', 'predictions', 'workouts', 'recovery', 'measurements', 'photos', 'milestones', 'rank_physique', 'achievements', 'wearables'] },
+  recomp: { name: 'Recomp', modules: ['trainer', 'gym', 'food', 'predictions', 'workouts', 'cardio', 'recovery', 'measurements', 'body_comp', 'photos', 'milestones', 'rank_physique', 'achievements', 'wearables'] },
+  maintain: { name: 'Maintain', modules: ['trainer', 'gym', 'food', 'workouts', 'habits', 'achievements', 'wearables'] },
   minimal: { name: 'Minimal', modules: ['food'] },
   everything: { name: 'Everything', modules: Object.keys(MODULES) as ModuleId[] },
 };
@@ -236,7 +256,7 @@ export const PRESETS: Record<PresetId, { name: string; modules: ModuleId[] }> = 
 export function withDependencies(ids: ModuleId[]): ModuleId[] {
   const out = new Set<ModuleId>();
   const visit = (id: ModuleId) => {
-    if (out.has(id)) return;
+    if (out.has(id) || !MODULES[id]) return;
     out.add(id);
     MODULES[id].requires.forEach(visit);
   };

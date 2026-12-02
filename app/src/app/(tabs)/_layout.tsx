@@ -11,6 +11,7 @@ import { dateKey } from '../../lib/dates';
 import { activeWorkout, startWorkout } from '../../modules/workouts/repo';
 import { EASE_OUT, SPRING, TAP_SPRING } from '../../ui/motion';
 import { useTheme } from '../../core/theme/ThemeProvider';
+import { SPACE } from '../../core/theme/typography';
 import { useLive } from '../../modules/gps/tracker';
 import { AchievementWatcher } from '../../modules/ranks/RanksSummary';
 import { BarBackground } from '../../ui/BarBackground';
@@ -18,6 +19,9 @@ import { Icon, type IconName } from '../../ui/Icon';
 import { PressableScale } from '../../ui/PressableScale';
 import { Text } from '../../ui/Text';
 import { toast } from '../../ui/Toast';
+import { useScreenSize } from '../../ui/responsive';
+import { GymMark } from '../../modules/gym/components';
+import { useGym } from '../../modules/gym/store';
 
 type BottomTabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
@@ -66,6 +70,8 @@ function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const recording = useLive((s) => s.status !== 'idle');
+  const { wide, rail, railLabels } = useScreenSize();
+  const gym = useGym((s) => s.gym);
   const rotation = useSharedValue(0);
   useEffect(() => {
     rotation.value = withSpring(menuOpen ? 1 : 0, SPRING);
@@ -147,6 +153,91 @@ function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
       </PressableScale>
     );
   };
+
+  if (wide) {
+    // Computers: a rail down the left with the same tabs and quick actions.
+    return (
+      <>
+        <View style={[styles.rail, { width: rail, paddingTop: insets.top + SPACE.lg, backgroundColor: colors.surface, borderRightColor: colors.separator }]}>
+          <View style={[styles.railBrand, !railLabels && { justifyContent: 'center' }]}>
+            {gym ? <GymMark name={gym.name} brand={gym.branding} size={railLabels ? 36 : 40} /> : <Icon name="dumbbell" size={26} color={colors.accent} />}
+            {railLabels && (
+              <Text variant="headline" numberOfLines={2} style={{ flex: 1 }}>
+                {gym?.name ?? 'Metakai'}
+              </Text>
+            )}
+          </View>
+          {actions.length > 0 && (
+            <PressableScale
+              feedback="medium"
+              scaleTo={0.96}
+              accessibilityLabel="Quick actions"
+              onPress={() => setMenuOpen((o) => !o)}
+              style={[styles.railNew, { backgroundColor: colors.accent }, !railLabels && styles.railNewCompact]}
+            >
+              <Animated.View style={plusStyle}>
+                <Icon name="plus" size={22} color={colors.onAccent} strokeWidth={2.6} />
+              </Animated.View>
+              {railLabels && (
+                <Text variant="headline" color={colors.onAccent}>
+                  New
+                </Text>
+              )}
+            </PressableScale>
+          )}
+          {routes.map((route) => {
+            const index = state.routes.indexOf(route);
+            const focused = state.index === index;
+            const { options } = descriptors[route.key];
+            const color = focused ? colors.text : colors.textSecondary;
+            return (
+              <PressableScale
+                key={route.key}
+                feedback="selection"
+                scaleTo={0.97}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: focused }}
+                accessibilityLabel={options.title}
+                style={[styles.railTab, { backgroundColor: focused ? colors.fill : 'transparent' }, !railLabels && styles.railTabCompact]}
+                onPress={() => {
+                  const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+                  if (!focused && !event.defaultPrevented) navigation.navigate(route.name);
+                }}
+              >
+                <Icon name={TAB_ICONS[route.name] ?? 'grid'} size={22} color={color} strokeWidth={focused ? 2.4 : 2} />
+                <Text variant={railLabels ? 'body' : 'caption'} color={color} weight={focused ? 'semibold' : 'medium'}>
+                  {options.title}
+                </Text>
+              </PressableScale>
+            );
+          })}
+        </View>
+        {menuOpen && (
+          <Animated.View entering={FadeIn.duration(150)} exiting={FadeOut.duration(120)} style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]}>
+            <Pressable style={StyleSheet.absoluteFill} onPress={() => setMenuOpen(false)} accessibilityLabel="Close menu" />
+            <ScrollView style={[styles.railMenu, { left: rail + SPACE.md, top: insets.top + 72, maxHeight: height - insets.top - 96 }]} contentContainerStyle={{ gap: 8 }}>
+              {actions.map((a) => (
+                <PressableScale
+                  key={a.label}
+                  feedback="light"
+                  onPress={() => {
+                    setMenuOpen(false);
+                    a.onPress();
+                  }}
+                  style={[styles.menuItem, { backgroundColor: colors.surfaceRaised }]}
+                >
+                  <View style={[styles.menuIcon, { backgroundColor: colors.accentSoft }]}>
+                    <Icon name={a.icon} size={18} color={colors.accent} />
+                  </View>
+                  <Text variant="headline">{a.label}</Text>
+                </PressableScale>
+              ))}
+            </ScrollView>
+          </Animated.View>
+        )}
+      </>
+    );
+  }
 
   return (
     <>
@@ -238,6 +329,13 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create({
+  rail: { position: 'absolute', left: 0, top: 0, bottom: 0, paddingHorizontal: 12, gap: 4, borderRightWidth: StyleSheet.hairlineWidth },
+  railBrand: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 6, marginBottom: 16, minHeight: 44 },
+  railNew: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 48, borderRadius: 24, paddingHorizontal: 18, marginBottom: 12 },
+  railNewCompact: { width: 56, height: 56, borderRadius: 28, paddingHorizontal: 0, justifyContent: 'center', alignSelf: 'center' },
+  railTab: { flexDirection: 'row', alignItems: 'center', gap: 14, height: 48, borderRadius: 12, paddingHorizontal: 14 },
+  railTabCompact: { flexDirection: 'column', gap: 4, height: 64, paddingHorizontal: 0, justifyContent: 'center' },
+  railMenu: { position: 'absolute', width: 300, flexGrow: 0 },
   wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', paddingHorizontal: 16 },
   bar: {
     flexDirection: 'row',

@@ -1,0 +1,16 @@
+:root { color-scheme: light dark; --bg: #ffffff; --text: #111114; --muted: #5c5c66; --line: #e3e3e8; --accent: #e5262a; --note: #fff4e5; }
+@media (prefers-color-scheme: dark) { :root { --bg: #000000; --text: #f2f2f5; --muted: #9a9aa4; --line: #26262b; --accent: #ff453a; --note: #2a1f10; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+main { width: min(100% - 2rem, 46rem); margin: 0 auto; padding: clamp(1.5rem, 5vw, 4rem) 0 4rem; }
+h1 { font-size: clamp(2rem, 6vw, 2.75rem); line-height: 1.1; letter-spacing: -0.03em; margin: 0.25rem 0 1rem; }
+h2 { font-size: 1.25rem; margin: 2.25rem 0 0.5rem; letter-spacing: -0.01em; }
+h3 { font-size: 1.05rem; margin: 1.5rem 0 0.25rem; }
+p, li { color: var(--text); }
+ul { padding-left: 1.25rem; }
+li { margin: 0.35rem 0; }
+a { color: var(--accent); }
+.eyebrow { color: var(--muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; margin: 0; }
+.lead { font-size: 1.1rem; color: var(--muted); }
+.note { background: var(--note); border-radius: 12px; padding: 0.85rem 1rem; font-size: 0.95rem; margin: 1.5rem 0; }
+.links { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); }

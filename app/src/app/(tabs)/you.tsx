@@ -17,6 +17,8 @@ import { Card } from '../../ui/Card';
 import { Icon } from '../../ui/Icon';
 import { ListGroup, ListRow } from '../../ui/List';
 import { Screen } from '../../ui/Screen';
+import { gymCloud } from '../../modules/gym/api';
+import { useGym } from '../../modules/gym/store';
 import { Text } from '../../ui/Text';
 
 export default function You() {
@@ -25,6 +27,9 @@ export default function You() {
   const { profile, phase, targets, currentKg, latestRawKg } = useBody();
   const settings = useSettings();
   const aiKeys = useAiKeys();
+  const gym = useGym((s) => s.gym);
+  const account = useGym((s) => s.account);
+  const lastSynced = useGym((s) => s.sync.lastSyncedAt);
 
   const goal = phase ? GOALS[phase.goalType] : null;
   const height = profile
@@ -64,6 +69,25 @@ export default function You() {
         </View>
       </Card>
 
+      {gymCloud && (
+        <ListGroup header="Gym" index={1}>
+          <ListRow
+            icon="users"
+            title={gym ? gym.name : account ? 'Join a gym' : 'Join your gym'}
+            subtitle={
+              account
+                ? lastSynced
+                  ? `Synced ${new Date(lastSynced).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`
+                  : 'Account, sharing and sync'
+                : 'Your coach, plans and a safe copy of your data'
+            }
+            onPress={() => router.push('/settings/account')}
+          />
+          {gym && settings.enabledModules.includes('trainer') && <ListRow icon="message" title="Coach" onPress={() => router.push('/coach')} />}
+          {gym && settings.enabledModules.includes('gym') && <ListRow icon="bell" title="News, events and leaderboard" onPress={() => router.push('/gym')} />}
+        </ListGroup>
+      )}
+
       <ListGroup header="Plan" index={1}>
         <ListRow
           icon="target"
@@ -101,7 +125,7 @@ export default function You() {
       </ListGroup>
 
       <Text variant="footnote" tone="tertiary" align="center" style={{ marginTop: SPACE.xxl }}>
-        {`Metakai ${Constants.expoConfig?.version ?? ''}`}
+        {`${gym ? `${gym.name} · ` : ''}Metakai ${Constants.expoConfig?.version ?? ''}`}
       </Text>
       <Text variant="caption" tone="tertiary" align="center" style={{ marginTop: 4, paddingHorizontal: SPACE.xl }}>
         Estimates only, not medical advice.

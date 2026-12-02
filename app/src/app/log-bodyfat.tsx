@@ -22,6 +22,7 @@ import { SegmentedControl } from '../ui/SegmentedControl';
 import { Text } from '../ui/Text';
 import { TextField } from '../ui/TextField';
 import { toast } from '../ui/Toast';
+import { goBack } from '../ui/nav';
 
 type Mode = 'navy' | 'jp3' | 'manual';
 
@@ -81,7 +82,7 @@ export default function LogBodyFat() {
     }
     haptic.success();
     toast(`Body fat ${result!.toFixed(1)}% saved`);
-    router.back();
+    goBack(router);
   };
 
   return (
@@ -90,7 +91,7 @@ export default function LogBodyFat() {
         <View style={[styles.grabber, { backgroundColor: colors.textTertiary }]} />
         <View style={styles.headerRow}>
           <Text variant="title2">Body fat</Text>
-          <PressableScale onPress={() => router.back()} hitSlop={10} style={[styles.close, { backgroundColor: colors.fill }]}>
+          <PressableScale onPress={() => goBack(router)} hitSlop={10} style={[styles.close, { backgroundColor: colors.fill }]}>
             <Icon name="close" size={18} color={colors.textSecondary} strokeWidth={2.6} />
           </PressableScale>
         </View>

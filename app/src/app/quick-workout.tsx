@@ -26,6 +26,7 @@ import { PressableScale } from '../ui/PressableScale';
 import { Stepper } from '../ui/Stepper';
 import { Text } from '../ui/Text';
 import { toast } from '../ui/Toast';
+import { goBack } from '../ui/nav';
 
 const DAY_OFFSETS = [0, -1, -2];
 
@@ -113,7 +114,7 @@ export default function QuickWorkout() {
         <View style={[styles.grabber, { backgroundColor: colors.textTertiary }]} />
         <View style={styles.headerRow}>
           <Text variant="title2">Log workout</Text>
-          <PressableScale onPress={() => router.back()} hitSlop={10} style={[styles.close, { backgroundColor: colors.fill }]}>
+          <PressableScale onPress={() => goBack(router)} hitSlop={10} style={[styles.close, { backgroundColor: colors.fill }]}>
             <Icon name="close" size={18} color={colors.textSecondary} strokeWidth={2.6} />
           </PressableScale>
         </View>

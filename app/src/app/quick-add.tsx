@@ -16,6 +16,7 @@ import { Text } from '../ui/Text';
 import { TextField } from '../ui/TextField';
 import { toast } from '../ui/Toast';
 import { Toggle } from '../ui/Toggle';
+import { goBack } from '../ui/nav';
 
 const num = (s: string) => {
   const v = Number(s.replace(',', '.'));
@@ -64,7 +65,7 @@ export default function QuickAdd() {
     }
     haptic.success();
     toast(`Added ${Math.round(calories)} kcal`);
-    router.back();
+    goBack(router);
   };
 
   return (
@@ -73,7 +74,7 @@ export default function QuickAdd() {
         <View style={[styles.grabber, { backgroundColor: colors.textTertiary }]} />
         <View style={styles.headerRow}>
           <Text variant="title2">Quick add</Text>
-          <PressableScale onPress={() => router.back()} hitSlop={10} style={[styles.close, { backgroundColor: colors.fill }]}>
+          <PressableScale onPress={() => goBack(router)} hitSlop={10} style={[styles.close, { backgroundColor: colors.fill }]}>
             <Icon name="close" size={18} color={colors.textSecondary} strokeWidth={2.6} />
           </PressableScale>
         </View>

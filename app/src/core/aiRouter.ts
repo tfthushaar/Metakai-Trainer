@@ -1,6 +1,7 @@
 import Storage from './store/kv';
 
 import { useAiKeys, type AiProvider } from './aiKey';
+import { fn } from '../modules/gym/api';
 import { block, emptyUsage, estimateTokens, nextPacificMidnight, pacificDay, parseDelay, recordUse, waitMs, type ModelLimits, type ModelUsage } from '../lib/rateBudget';
 
 /**
@@ -172,9 +173,24 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export class AiUnavailable extends Error {}
 
-/** Sends the request to the first model with room, falling through on limits and errors. */
+/** Through the gym's AI, which reads photos as well as text. */
+async function gymChat(req: ChatRequest): Promise<string> {
+  const res = await fn<{ text: string }>('ai', { task: 'chat', system: req.system, user: req.user, shapeHint: req.shapeHint, temperature: req.temperature ?? 0.1, images: req.images ?? [] });
+  if (!res?.text) throw new Error('Empty answer.');
+  return res.text;
+}
+
+/** Sends the request to the gym's AI, else the first of the person's own models with room. */
 export async function routeChat(req: ChatRequest): Promise<string> {
   const keys = useAiKeys.getState();
+  if (keys.gym) {
+    try {
+      return await gymChat(req);
+    } catch (e) {
+      // With a key of their own, carry on there; otherwise the gym's message says what to do.
+      if (!keys.gemini && !keys.groq) throw new AiUnavailable(e instanceof Error ? e.message : 'AI isn’t available right now.');
+    }
+  }
   // Photos can only go to Gemini; the Groq models here are text-only.
   const routes = ROUTES.filter((r) => keys[r.provider] && (!req.images?.length || r.provider === 'gemini'));
   if (routes.length === 0) {

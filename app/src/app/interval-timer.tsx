@@ -22,6 +22,7 @@ import { PressableScale } from '../ui/PressableScale';
 import { Stepper } from '../ui/Stepper';
 import { Text } from '../ui/Text';
 import { toast } from '../ui/Toast';
+import { goBack } from '../ui/nav';
 
 const PHASE_LABEL: Record<SegmentKind, string> = { warmup: 'Warm up', work: 'Work', rest: 'Rest', cooldown: 'Cool down' };
 const MODES: IntervalMode[] = ['tabata', 'hiit', 'emom', 'custom'];
@@ -197,7 +198,7 @@ export default function IntervalTimer() {
     });
     haptic.success();
     toast(`Saved · ≈${kcal} kcal`);
-    router.back();
+    goBack(router);
   };
 
   if (phase === 'running') {
@@ -246,7 +247,7 @@ export default function IntervalTimer() {
         </Animated.View>
         <View style={{ gap: SPACE.sm }}>
           <Button title="Save to cardio" onPress={save} disabled={elapsed < 30} />
-          <Button title="Discard" variant="plain" onPress={() => router.back()} />
+          <Button title="Discard" variant="plain" onPress={() => goBack(router)} />
         </View>
       </View>
     );
@@ -258,7 +259,7 @@ export default function IntervalTimer() {
         <View style={[styles.grabber, { backgroundColor: colors.textTertiary }]} />
         <View style={styles.headerRow}>
           <Text variant="title2">Interval timer</Text>
-          <PressableScale onPress={() => router.back()} hitSlop={10} style={[styles.close, { backgroundColor: colors.fill }]}>
+          <PressableScale onPress={() => goBack(router)} hitSlop={10} style={[styles.close, { backgroundColor: colors.fill }]}>
             <Icon name="close" size={18} color={colors.textSecondary} strokeWidth={2.6} />
           </PressableScale>
         </View>

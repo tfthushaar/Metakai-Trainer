@@ -26,6 +26,7 @@ import { SegmentedControl } from '../ui/SegmentedControl';
 import { Text } from '../ui/Text';
 import { toast } from '../ui/Toast';
 import { Alert } from '../ui/Alert';
+import { goBack } from '../ui/nav';
 
 function defaultSlot(): MealSlot {
   const h = new Date().getHours();
@@ -332,7 +333,7 @@ export default function LogFood() {
     }
     haptic.success();
     toast(`Added ${Math.round(totals.kcal)} kcal to ${MEAL_SLOTS.find((m) => m.id === slot)!.title}`);
-    router.back();
+    goBack(router);
   };
 
   return (
@@ -341,7 +342,7 @@ export default function LogFood() {
         <View style={[styles.grabber, { backgroundColor: colors.textTertiary }]} />
         <View style={styles.headerRow}>
           <Text variant="title2">Log food</Text>
-          <PressableScale onPress={() => router.back()} hitSlop={10} feedback="selection" style={[styles.close, { backgroundColor: colors.fill }]}>
+          <PressableScale onPress={() => goBack(router)} hitSlop={10} feedback="selection" style={[styles.close, { backgroundColor: colors.fill }]}>
             <Icon name="close" size={18} color={colors.textSecondary} strokeWidth={2.6} />
           </PressableScale>
         </View>

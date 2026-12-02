@@ -61,6 +61,14 @@ import Volume2 from 'lucide-react-native/icons/volume-2';
 import Watch from 'lucide-react-native/icons/watch';
 import Bluetooth from 'lucide-react-native/icons/bluetooth';
 import Wind from 'lucide-react-native/icons/wind';
+import MessageCircle from 'lucide-react-native/icons/message-circle';
+import CalendarDays from 'lucide-react-native/icons/calendar-days';
+import Bell from 'lucide-react-native/icons/bell';
+import Users from 'lucide-react-native/icons/users';
+import Send from 'lucide-react-native/icons/send';
+import Link from 'lucide-react-native/icons/link';
+import ShieldCheck from 'lucide-react-native/icons/shield-check';
+import ClipboardCheck from 'lucide-react-native/icons/clipboard-check';
 
 const ICONS = {
   activity: Activity,
@@ -125,6 +133,14 @@ const ICONS = {
   watch: Watch,
   bluetooth: Bluetooth,
   wind: Wind,
+  message: MessageCircle,
+  calendar: CalendarDays,
+  bell: Bell,
+  users: Users,
+  send: Send,
+  link: Link,
+  shield: ShieldCheck,
+  clipboard: ClipboardCheck,
 } as const;
 
 export type IconName = keyof typeof ICONS;

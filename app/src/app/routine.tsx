@@ -33,6 +33,7 @@ import { NumberPrompt } from '../ui/NumberPrompt';
 import { Screen } from '../ui/Screen';
 import { Text } from '../ui/Text';
 import { Alert } from '../ui/Alert';
+import { goBack } from '../ui/nav';
 
 const REST_OPTIONS = [60, 90, 120, 180];
 const DAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -145,7 +146,7 @@ export default function RoutineEditor() {
         style: 'destructive',
         onPress: () => {
           if (id) deleteRoutine(id);
-          router.back();
+          goBack(router);
         },
       },
     ]);

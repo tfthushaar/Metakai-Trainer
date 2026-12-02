@@ -15,6 +15,7 @@ import { Icon } from '../ui/Icon';
 import { PressableScale } from '../ui/PressableScale';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import { Text } from '../ui/Text';
+import { goBack } from '../ui/nav';
 
 type Mode = 'slider' | 'side';
 
@@ -51,7 +52,7 @@ export default function Compare() {
   return (
     <View style={[styles.root, { paddingTop: insets.top + SPACE.sm, paddingBottom: insets.bottom + SPACE.lg }]}>
       <View style={styles.header}>
-        <PressableScale onPress={() => router.back()} hitSlop={10} style={styles.close}>
+        <PressableScale onPress={() => goBack(router)} hitSlop={10} style={styles.close}>
           <Icon name="close" size={20} color="#FFFFFF" strokeWidth={2.6} />
         </PressableScale>
         {after && (

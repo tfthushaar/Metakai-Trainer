@@ -39,6 +39,7 @@ import { Text } from '../ui/Text';
 import { toast } from '../ui/Toast';
 import { Toggle } from '../ui/Toggle';
 import { Alert } from '../ui/Alert';
+import { goBack } from '../ui/nav';
 
 function useNow(intervalMs = 1000) {
   const [now, setNow] = useState(Date.now());
@@ -418,16 +419,16 @@ export default function Record() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       {status === 'idle' ? (
-        <Setup onClose={() => router.back()} />
+        <Setup onClose={() => goBack(router)} />
       ) : status === 'finished' ? (
         <Review
           onDone={(id) => {
             if (id) router.replace({ pathname: '/activity', params: { id } });
-            else router.back();
+            else goBack(router);
           }}
         />
       ) : (
-        <Live onMinimize={() => router.back()} />
+        <Live onMinimize={() => goBack(router)} />
       )}
     </View>
   );

@@ -12,6 +12,7 @@ import { NumberPrompt } from '../../ui/NumberPrompt';
 import { dailyTotals, deleteWeight, listWeights, restoreWeight, updateWeight, type WeightEntry } from '../../core/db/repo';
 import { useQuery } from '../../core/db/useQuery';
 import { useLayout } from '../../core/store/layouts';
+import { Columns, useScreenSize } from '../../ui/responsive';
 import { RanksSection } from '../../modules/ranks/RanksSummary';
 import { useFeature, useSettings } from '../../core/store/settings';
 import { useTheme } from '../../core/theme/ThemeProvider';
@@ -170,6 +171,7 @@ export default function Progress() {
   const signed = (v: number, digits = 1) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${displayWeight(Math.abs(v), units, digits)}`;
 
   const sections = useLayout('progress');
+  const { columns } = useScreenSize();
   const blocks: Record<string, ReactNode> = {
     chart: (
       <>
@@ -374,11 +376,19 @@ export default function Progress() {
 
   return (
     <Screen title="Progress" tabBar>
-      {sections
-        .filter((id) => blocks[id])
-        .map((id) => (
-          <Fragment key={id}>{blocks[id]}</Fragment>
-        ))}
+      {columns > 1 ? (
+        <Columns spacing={SPACE.md}>
+          {sections
+            .filter((id) => blocks[id])
+            .map((id) => (
+              <View key={id}>{blocks[id]}</View>
+            ))}
+        </Columns>
+      ) : (
+        sections
+          .filter((id) => blocks[id])
+          .map((id) => <Fragment key={id}>{blocks[id]}</Fragment>)
+      )}
     </Screen>
   );
 }

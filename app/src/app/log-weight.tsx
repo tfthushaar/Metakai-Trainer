@@ -19,6 +19,7 @@ import { RulerPicker } from '../ui/RulerPicker';
 import { NumberPrompt } from '../ui/NumberPrompt';
 import { Text } from '../ui/Text';
 import { toast } from '../ui/Toast';
+import { goBack } from '../ui/nav';
 
 export default function LogWeight() {
   const { colors } = useTheme();
@@ -38,7 +39,7 @@ export default function LogWeight() {
     addWeight(dateKey(), kg);
     haptic.success();
     toast('Weight logged');
-    router.back();
+    goBack(router);
   };
 
   const nudge = (delta: number) => setValue((v) => Math.round((v + delta) * 10) / 10);
@@ -48,7 +49,7 @@ export default function LogWeight() {
       <View style={[styles.grabber, { backgroundColor: colors.textTertiary }]} />
       <View style={styles.headerRow}>
         <Text variant="title2">Weigh in</Text>
-        <PressableScale onPress={() => router.back()} hitSlop={10} style={[styles.close, { backgroundColor: colors.fill }]}>
+        <PressableScale onPress={() => goBack(router)} hitSlop={10} style={[styles.close, { backgroundColor: colors.fill }]}>
           <Icon name="close" size={18} color={colors.textSecondary} strokeWidth={2.6} />
         </PressableScale>
       </View>

@@ -28,6 +28,8 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
           selectionColor={colors.accent}
           cursorColor={colors.accent}
           underlineColorAndroid="transparent"
+          // Screen readers announce the field by its label (it's drawn as text above the box).
+          accessibilityLabel={label ?? rest.placeholder}
           style={[TYPE.body, styles.input, { color: colors.text }, k !== 1 && { fontSize: TYPE.body.fontSize! * k }, style]}
           {...rest}
         />

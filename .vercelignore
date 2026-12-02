@@ -1,0 +1,9 @@
+# Vercel builds the member app (app/) and the dashboard (coach/) from this repository.
+**/node_modules
+**/dist
+brag-output
+docs/assets
+supabase/.temp
+supabase/.branches
+app/android
+app/ios
