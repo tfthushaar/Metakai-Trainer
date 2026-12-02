@@ -77,13 +77,19 @@ export function applyRows(rows: { tbl: string; data: Row }[]): TableName[] {
       if (!SYNCED.includes(tbl as TableName) || typeof data?.id !== 'string' || typeof data.updated_at !== 'string') continue;
       const local = db().getFirstSync<{ updated_at: string }>(`SELECT updated_at FROM ${tbl} WHERE id = ?`, [data.id]);
       if (local && local.updated_at >= data.updated_at) continue;
-      const keys = columnsOf(tbl).filter((c) => c in data && c !== 'synced_at' && c !== 'user_id');
-      db().runSync(
-        `INSERT INTO ${tbl} (${keys.join(', ')}, synced_at) VALUES (${keys.map(() => '?').join(', ')}, ?)
-         ON CONFLICT(id) DO UPDATE SET ${keys.map((k) => `${k} = excluded.${k}`).join(', ')}, synced_at = excluded.synced_at`,
-        [...keys.map((k) => data[k] ?? null), data.updated_at],
-      );
-      touched.add(tbl as TableName);
+      // Rows from an older app version may lack newer columns' values; created_at falls back to the edit time.
+      const row: Row = { ...data, created_at: data.created_at ?? data.updated_at };
+      const keys = columnsOf(tbl).filter((c) => c in row && c !== 'synced_at' && c !== 'user_id');
+      try {
+        db().runSync(
+          `INSERT INTO ${tbl} (${keys.join(', ')}, synced_at) VALUES (${keys.map(() => '?').join(', ')}, ?)
+           ON CONFLICT(id) DO UPDATE SET ${keys.map((k) => `${k} = excluded.${k}`).join(', ')}, synced_at = excluded.synced_at`,
+          [...keys.map((k) => row[k] ?? null), data.updated_at],
+        );
+        touched.add(tbl as TableName);
+      } catch {
+        // One row this device can't store (missing required values) never stops the rest from arriving.
+      }
     }
     // Two devices that each made a profile and a goal before syncing: keep the newest of each.
     const profiles = db().getAllSync<{ id: string }>('SELECT id FROM profile WHERE deleted_at IS NULL ORDER BY updated_at DESC');

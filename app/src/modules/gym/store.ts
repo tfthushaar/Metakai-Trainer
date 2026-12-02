@@ -116,7 +116,13 @@ export const DEFAULT_PREFS: MemberPrefs = { shared: DEFAULT_SHARED, backupAll: t
 /** Signed in and in a gym. */
 export const useInGym = () => useGym((s) => s.account != null && s.gym != null);
 
-/** The member's own coach, else the gym's first trainer, else the owner. */
+/**
+ * The member's own coach. Members without one are coached by the gym's staff together, so there is no
+ * single name to show; guessing one would credit the wrong person.
+ */
 export function primaryCoach(s: Pick<GymState, 'coaches' | 'prefs'>): Coach | null {
-  return s.coaches.find((c) => c.id === s.prefs?.trainerId) ?? s.coaches.find((c) => c.role === 'trainer') ?? s.coaches[0] ?? null;
+  return s.coaches.find((c) => c.id === s.prefs?.trainerId) ?? (s.coaches.length === 1 ? s.coaches[0] : null);
 }
+
+/** Who wrote something (a reply, a message), by id. */
+export const coachName = (s: Pick<GymState, 'coaches'>, id: string | null | undefined) => s.coaches.find((c) => c.id === id)?.name ?? null;

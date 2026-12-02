@@ -84,7 +84,7 @@ export function CoachTodayCard({ index }: { index: number }) {
   const unread = useGym((s) => s.unread);
   const targets = useGym((s) => s.targets);
   if (!on || !inGym) return null;
-  const name = coach?.name ?? 'Your coach';
+  const name = coach?.name ?? 'Your coaches';
   const line =
     unread.messages > 0
       ? `${unread.messages} new message${unread.messages > 1 ? 's' : ''}`

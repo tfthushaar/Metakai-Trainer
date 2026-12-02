@@ -12,7 +12,7 @@ import { Text } from '../../ui/Text';
 import { TextField } from '../../ui/TextField';
 import { toast } from '../../ui/Toast';
 import { listCheckins, markRepliesSeen, sendCheckin, type CheckinRow } from './repo';
-import { primaryCoach, useGym, useInGym } from './store';
+import { coachName, primaryCoach, useGym, useInGym } from './store';
 
 /** One tap per question, in everyday words. */
 const QUESTIONS: { id: string; question: string; options: string[] }[] = [
@@ -72,7 +72,7 @@ export function CheckinSend({ week, targetKcal, targetProtein }: { week: Checkin
         plannedWorkouts: week.plannedWorkouts,
       };
       await sendCheckin(week.weekStart, { ...answers, note: note.trim() || null }, stats);
-      setSent({ id: sent?.id ?? '', week_start: week.weekStart, answers: { ...answers, note }, stats, created_at: new Date().toISOString(), reply: sent?.reply ?? null, replied_at: sent?.replied_at ?? null, seen_at: sent?.seen_at ?? null });
+      setSent({ id: sent?.id ?? '', week_start: week.weekStart, answers: { ...answers, note }, stats, created_at: new Date().toISOString(), reply: sent?.reply ?? null, replied_by: sent?.replied_by ?? null, replied_at: sent?.replied_at ?? null, seen_at: sent?.seen_at ?? null });
       toast(`Sent to ${coachFirst}`);
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Couldn’t send. Try again.');
@@ -86,7 +86,7 @@ export function CheckinSend({ week, targetKcal, targetProtein }: { week: Checkin
       <SectionHeader title={`Send to ${coachFirst}`} />
       {sent?.reply && (
         <Card style={{ marginBottom: SPACE.md }}>
-          <Text variant="footnote" tone="secondary">{`${coachFirst} replied`}</Text>
+          <Text variant="footnote" tone="secondary">{`${coachName(useGym.getState(), sent.replied_by)?.split(' ')[0] ?? 'Your coach'} replied`}</Text>
           <Text variant="body" style={{ marginTop: 4 }}>
             {sent.reply}
           </Text>

@@ -6,7 +6,7 @@ import { useTheme } from '../core/theme/ThemeProvider';
 import { RADIUS, SPACE } from '../core/theme/typography';
 import { addDays, dateKey, parseDateKey } from '../lib/dates';
 import { GymMark, postKind } from '../modules/gym/components';
-import { leaderboard, listFeed, markFeedSeen, METRICS, rsvp, type BoardRow, type Metric, type Post } from '../modules/gym/repo';
+import { leaderboard, listFeed, markFeedSeen, metricValue, METRICS, rsvp, type BoardRow, type Metric, type Post } from '../modules/gym/repo';
 import { useGym } from '../modules/gym/store';
 import { savePrefs } from '../modules/gym/sync';
 import { Button } from '../ui/Button';
@@ -129,7 +129,7 @@ function Board({ initial }: { initial: { metric: Metric; from: string; to: strin
     }
   };
 
-  const unit = METRICS[custom?.metric ?? metric].unit;
+  const shown = custom?.metric ?? metric;
   return (
     <View style={{ gap: SPACE.md }}>
       {custom ? (
@@ -177,7 +177,7 @@ function Board({ initial }: { initial: { metric: Metric; from: string; to: strin
                 {r.is_me ? `${r.name} (you)` : r.name}
               </Text>
               <Text variant="body" tabular weight="semibold">
-                {`${Number(r.value).toLocaleString('en-US')} ${unit}`}
+                {metricValue(shown, r.value)}
               </Text>
             </View>
           ))

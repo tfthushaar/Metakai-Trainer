@@ -84,8 +84,10 @@ Member data (JSON): ${clip(i.member, 14000)}`,
   }),
   checkin_reply: (i) => ({
     system: COACH,
-    user: `Draft the trainer's reply to this member's weekly check-in. Warm, encouraging and specific to their
-answers and numbers, 60 to 140 words, with one or two clear changes for next week. Write as the trainer
+    user: `Draft the trainer's reply to this member's weekly check-in, 60 to 140 words. Base it on THIS WEEK's
+answers and numbers first (the check-in), then the longer trend. Be warm and encouraging but honest: if the
+week was hard or off-plan, say so kindly, and never praise something the numbers don't show. Answer any
+question they asked. End with one or two clear changes for next week. Write as the trainer
 ("I"), addressing the member by first name. Points the trainer wants included: ${str(i.notes, 500) || 'none'}.
 Member data (JSON): ${clip(i.member, 9000)}
 Check-in (JSON): ${clip(i.checkin, 4000)}`,

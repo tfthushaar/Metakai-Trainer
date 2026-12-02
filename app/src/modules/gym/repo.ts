@@ -77,13 +77,16 @@ export interface BoardRow {
   is_me: boolean;
 }
 
-export const METRICS: Record<Metric, { title: string; unit: string }> = {
-  sessions: { title: 'Sessions', unit: 'sessions' },
-  active_days: { title: 'Active days', unit: 'days' },
-  volume: { title: 'Weight lifted', unit: 'kg' },
-  cardio_km: { title: 'Cardio distance', unit: 'km' },
-  steps: { title: 'Steps', unit: 'steps' },
+export const METRICS: Record<Metric, { title: string; unit: string; one: string }> = {
+  sessions: { title: 'Sessions', unit: 'sessions', one: 'session' },
+  active_days: { title: 'Active days', unit: 'days', one: 'day' },
+  volume: { title: 'Weight lifted', unit: 'kg', one: 'kg' },
+  cardio_km: { title: 'Cardio distance', unit: 'km', one: 'km' },
+  steps: { title: 'Steps', unit: 'steps', one: 'step' },
 };
+
+/** A metric's value with its unit, singular for exactly one. */
+export const metricValue = (metric: Metric, value: number) => `${Number(value).toLocaleString('en-IN')} ${Number(value) === 1 ? METRICS[metric].one : METRICS[metric].unit}`;
 
 export const leaderboard = (metric: Metric, from: string, to: string) => rpc<BoardRow[]>('gym_leaderboard', { metric, from_date: from, to_date: to });
 
@@ -94,6 +97,7 @@ export interface CheckinRow {
   stats: Record<string, unknown>;
   created_at: string;
   reply: string | null;
+  replied_by: string | null;
   replied_at: string | null;
   seen_at: string | null;
 }

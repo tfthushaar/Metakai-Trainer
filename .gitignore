@@ -32,3 +32,4 @@ brag-output/
 supabase/.temp/
 supabase/.branches/
 .vercel/
+!coach/.env

@@ -8,7 +8,7 @@ import { useTheme } from '../core/theme/ThemeProvider';
 import { SPACE } from '../core/theme/typography';
 import { Avatar } from '../modules/gym/components';
 import { listCheckins, listMessages, type CheckinRow, type Message } from '../modules/gym/repo';
-import { primaryCoach, useGym } from '../modules/gym/store';
+import { coachName, primaryCoach, useGym } from '../modules/gym/store';
 import { syncNow } from '../modules/gym/sync';
 import { Button } from '../ui/Button';
 import { Card, SectionHeader } from '../ui/Card';
@@ -73,7 +73,9 @@ export default function CoachScreen() {
     );
   }
 
-  const coachName = coach?.name ?? 'Your coach';
+  const title = coach?.name ?? 'Your coaches';
+  const first = coach ? coach.name.split(' ')[0] : 'your coach';
+  const replier = checkin?.replied_by ? coachName(useGym.getState(), checkin.replied_by) : null;
   const macro = (label: string, v: number | null, unit: string) => (v == null ? null : { label, text: `${v.toLocaleString('en-US')}${unit}` });
   const goals = targets
     ? [macro('Calories', targets.kcal, ''), macro('Protein', targets.protein, ' g'), macro('Carbs', targets.carbs, ' g'), macro('Fat', targets.fat, ' g'), macro('Water', targets.waterMl, ' ml'), macro('Steps', targets.steps, ''), macro('Sessions a week', targets.sessionsPerWeek, '')].filter(
@@ -82,14 +84,14 @@ export default function CoachScreen() {
     : [];
 
   return (
-    <Screen title={coachName} subtitle={gym.name} back>
+    <Screen title={title} subtitle={gym.name} back>
       <Card index={0} onPress={() => router.push('/messages')}>
         <View style={styles.row}>
-          <Avatar name={coachName} size={48} />
+          <Avatar name={coach?.name ?? gym.name} size={48} />
           <View style={{ flex: 1 }}>
             <Text variant="headline">{unread.messages > 0 ? `${unread.messages} new message${unread.messages > 1 ? 's' : ''}` : 'Messages'}</Text>
             <Text variant="subhead" tone="secondary" numberOfLines={2}>
-              {last ? `${last.sender_id === account?.userId ? 'You: ' : ''}${last.body}` : `Say hello to ${coachName.split(' ')[0]}.`}
+              {last ? `${last.sender_id === account?.userId ? 'You: ' : ''}${last.body}` : `Say hello to ${first}.`}
             </Text>
           </View>
           <Icon name="chevronRight" size={18} color={colors.textTertiary} />
@@ -110,7 +112,7 @@ export default function CoachScreen() {
       ) : (
         <Card>
           <Text variant="subhead" tone="secondary">
-            {`When ${coachName.split(' ')[0]} gives you a workout plan, it shows up here and in Train.`}
+            {`When ${first} gives you a workout plan, it shows up here and in Train.`}
           </Text>
         </Card>
       )}
@@ -162,7 +164,7 @@ export default function CoachScreen() {
             <Icon name="clipboard" size={20} color={colors.accent} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text variant="headline">{checkin?.reply && !checkin.seen_at ? `${coachName.split(' ')[0]} replied` : 'Tell your coach how the week went'}</Text>
+            <Text variant="headline">{checkin?.reply ? `${replier?.split(' ')[0] ?? 'Your coach'} replied` : 'Tell your coach how the week went'}</Text>
             <Text variant="subhead" tone="secondary" numberOfLines={3}>
               {checkin?.reply ? checkin.reply : checkin ? `Sent ${ago(checkin.created_at)}` : 'Takes a minute. Your numbers are added for you.'}
             </Text>
