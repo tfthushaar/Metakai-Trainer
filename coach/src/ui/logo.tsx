@@ -26,7 +26,7 @@ function Frame({ src, label, dark }: { src: string | null; label: string; dark?:
 }
 
 const NOTE: Record<Prepared['method'], string> = {
-  colour: 'The plain background was removed.',
+  colour: 'The background was removed.',
   ai: 'The background was removed with AI, on this device.',
   kept: 'Kept as it is.',
 };
